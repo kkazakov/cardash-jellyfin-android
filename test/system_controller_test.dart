@@ -69,13 +69,6 @@ void main() {
     expect(platform.volumeWrites, contains(25));
     expect(controller.volume.index, 25);
     expect(controller.volumeUnconfirmed, isFalse);
-
-    controller.toggleVolumeDiagnostics();
-    expect(controller.volumeDiagnostics, contains('25 -> 100'));
-    expect(controller.volumeDiagnostics, contains('music 100'));
-
-    controller.toggleVolumeDiagnostics();
-    expect(controller.volumeDiagnostics, isNull);
     controller.stop();
   });
 

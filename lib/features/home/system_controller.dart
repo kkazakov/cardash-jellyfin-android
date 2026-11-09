@@ -21,9 +21,7 @@ class SystemController extends ChangeNotifier {
   bool _active = false;
   bool _volumeBusy = false;
   bool _volumeSetting = false;
-  bool _showVolumeDiagnostics = false;
   int _volumeWriteId = 0;
-  int? _lastVolumeTarget;
   VolumeInfo? _lastVolumeRead;
   bool _disposed = false;
   int _lastNonZeroVolume = 0;
@@ -47,32 +45,6 @@ class SystemController extends ChangeNotifier {
   /// True when the car reports the same level no matter what was written.
   /// The card still shows the requested level, marked with a question mark.
   bool get volumeUnconfirmed => _readBackStale;
-
-  String? get volumeDiagnostics {
-    if (!_showVolumeDiagnostics) return null;
-    final write = _lastVolumeTarget == null
-        ? 'none'
-        : '${_lastVolumeTarget!} -> ${_lastVolumeRead?.index ?? '?'}';
-    final streams = _volume.streams.entries
-        .map((entry) => '${entry.key} ${entry.value}')
-        .join('  ');
-    final state = [
-      'raw ${_volume.index}/${_volume.max}',
-      'min ${_volume.min}',
-      'fixed ${_volume.fixed}',
-      'source ${_volume.source}',
-      if (_volume.vendor.isNotEmpty) 'vendor ${_volume.vendor}',
-      if (_readBackStale) 'unconfirmed',
-    ].join('  ');
-    return '$state\n'
-        'write $write\n'
-        '${streams.isEmpty ? 'streams unavailable' : streams}';
-  }
-
-  void toggleVolumeDiagnostics() {
-    _showVolumeDiagnostics = !_showVolumeDiagnostics;
-    _notify();
-  }
 
   Future<void> start() async {
     if (_active) return;
@@ -99,7 +71,6 @@ class SystemController extends ChangeNotifier {
     try {
       final next = await _platform.getVolume();
       if (!_active) return;
-      if (_lastVolumeTarget != null) _lastVolumeRead = next;
 
       final pending = _pendingIndex;
       if (pending != null) {
@@ -211,14 +182,12 @@ class SystemController extends ChangeNotifier {
     final min = _volume.min.clamp(0, max);
     final clamped = index.clamp(min, max);
     if (isVolumeFixed) {
-      _lastVolumeTarget = clamped;
       _lastVolumeRead = _volume;
       return;
     }
     final before = _volume.index;
     if (clamped == before && _pendingIndex == null) return;
     final writeId = ++_volumeWriteId;
-    _lastVolumeTarget = clamped;
     if (_pendingIndex == null) {
       _pendingBaseline = _lastVolumeRead?.index ?? before;
     }
