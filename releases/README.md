@@ -24,7 +24,7 @@ sha256sum -c cardash-jellyfin-1.0.0.apk.sha256
 - **File:** `cardash-jellyfin-1.0.0.apk`
 - **Version:** 1.0.0 (versionCode 1)
 - **ABIs:** arm64-v8a, armeabi-v7a, x86_64
-- **SHA-256:** `PENDING_BUILD`
+- **SHA-256:** `810d3d2cfc47ee26d564fd9da5056a2795876d4294fd2cdb7fda31d78d53ebf6`
 - **Signing:** project debug key copied from CarDash (`C2:8E:5B:0B:…:BE:ED`).
 - **Changes:** first release of the standalone Jellyfin client extracted from
   CarDash 1.2.10. Keeps the Jellyfin dashboard, album page, Quick Connect,
