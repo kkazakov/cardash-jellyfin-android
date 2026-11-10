@@ -24,15 +24,12 @@ directly from the repository.
 
 ## Screenshots
 
-| Dashboard | Album page |
-|---|---|
-| ![Jellyfin dashboard](docs/screenshots/jellyfin-dashboard.png) | ![Jellyfin album page](docs/screenshots/jellyfin-album.png) |
+| Dashboard | Album page | Settings |
+|---|---|---|
+| ![Jellyfin dashboard](docs/screenshots/jellyfin-dashboard.png) | ![Jellyfin album page](docs/screenshots/jellyfin-album.png) | ![Settings](docs/screenshots/settings.png) |
 
-[1024×600 dashboard](docs/screenshots/jellyfin-dashboard-1024.png) ·
-[1024×600 album page](docs/screenshots/jellyfin-album-1024.png)
-
-The dashboard and album layouts are carried over from CarDash. New captures of
-this build are pending an emulator; the shared widget tests cover both layouts.
+Screenshots are rendered from the widget-test harness at 1280×800 @ 3× with the
+app's Manrope font and offline placeholder artwork.
 
 ## Features
 
