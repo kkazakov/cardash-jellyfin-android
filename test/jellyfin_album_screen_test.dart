@@ -75,7 +75,7 @@ void main() {
     expect(find.bySemanticsLabel('Volume up'), findsOneWidget);
     expect(find.bySemanticsLabel('Remove from favorites'), findsOneWidget);
     expect(find.byKey(const ValueKey('jellyfin-status-strip')), findsOneWidget);
-    expect(find.bySemanticsLabel('Go to home'), findsOneWidget);
+    expect(find.bySemanticsLabel('Go to home'), findsNothing);
     final coverRect = tester.getRect(
       find.byKey(const ValueKey('jellyfin-album-cover')),
     );

@@ -127,8 +127,8 @@ Rules:
   `io.flutter.embedding.android.EnableImpeller=false` in the **`<application>`**
   block. Flutter ignores this key under `<activity>`;
   `test/manifest_impeller_test.dart` enforces the placement.
-- Immersive mode is reapplied on every `resumed` lifecycle event; Android may
-  restore system bars after dialogs or the keyboard.
+- The app is not fullscreen: the Android system bars stay visible. Do not
+  reintroduce immersive mode.
 - `MainActivity` consumes hardware volume keys and adjusts `STREAM_MUSIC` while
   the app is foreground, unless `AudioManager.isVolumeFixed` is true.
   `SystemBridge.setVolume` falls back to relative `adjustStreamVolume` steps when
@@ -143,9 +143,9 @@ Rules:
 - `FLAG_KEEP_SCREEN_ON` is controlled by `DisplayController` from
   `display.keepScreenOn` (default on) through `SystemBridge`; do not hard-code
   it in `MainActivity` or use a wake lock.
-- The status strip is deliberately **time + Home** only. Home is hidden on the
-  dashboard (the root route) and shown on the album page. The dashboard back
-  button exits the app when there is nothing to pop. Do not restore speed,
+- The status strip is time-only on both the dashboard and the album page. The
+  dashboard is the root route and has no back button; the album page keeps its
+  back button to return to the dashboard. Do not restore a Home button, speed,
   temperature or other launcher metrics.
 - The dashboard header has a Settings button so the trimmed Settings screen is
   reachable after pairing. This is the one navigation addition beyond the

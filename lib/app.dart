@@ -29,7 +29,7 @@ class _CarDashJellyfinAppState extends State<CarDashJellyfinApp>
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _applyImmersive();
+      _applyOrientation();
       context.read<SystemController>().start();
       unawaited(context.read<UpdateController>().start());
       unawaited(context.read<JellyfinPlaybackController>().restore());
@@ -48,7 +48,7 @@ class _CarDashJellyfinAppState extends State<CarDashJellyfinApp>
     final system = context.read<SystemController>();
     switch (state) {
       case AppLifecycleState.resumed:
-        _applyImmersive();
+        _applyOrientation();
         context.read<ThemeController>().refreshNow();
         system.start();
         unawaited(context.read<DisplayController>().apply());
@@ -70,12 +70,11 @@ class _CarDashJellyfinAppState extends State<CarDashJellyfinApp>
     }
   }
 
-  Future<void> _applyImmersive() async {
+  Future<void> _applyOrientation() async {
     await SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
-    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 
   @override

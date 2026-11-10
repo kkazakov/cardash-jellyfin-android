@@ -13,7 +13,6 @@ import '../settings/jellyfin_controller.dart';
 import 'jellyfin_album_screen.dart';
 import 'jellyfin_dashboard_controller.dart';
 import 'jellyfin_playback_controller.dart';
-import 'widgets/jellyfin_back_button.dart';
 import 'widgets/jellyfin_status_strip.dart';
 
 class JellyfinDashboardScreen extends StatelessWidget {
@@ -321,8 +320,6 @@ class _DashboardHeader extends StatelessWidget {
     final name = serverName?.trim();
     return Row(
       children: [
-        const JellyfinBackButton(),
-        const SizedBox(width: 18),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,7 +340,7 @@ class _DashboardHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        const JellyfinStatusStrip(showHome: false),
+        const JellyfinStatusStrip(),
         if (onOpenSettings != null) ...[
           const SizedBox(width: 2),
           Pressable(

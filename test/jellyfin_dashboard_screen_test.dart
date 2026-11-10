@@ -122,7 +122,8 @@ void main() {
     expect(find.text('Album r6'), findsOneWidget);
     expect(find.bySemanticsLabel('Shuffle random albums'), findsOneWidget);
     expect(find.byKey(const ValueKey('jellyfin-status-strip')), findsOneWidget);
-    // The dashboard is the root route: Home would be a no-op and is hidden.
+    // The dashboard is the root route: it has no back or Home button.
+    expect(find.bySemanticsLabel('Back'), findsNothing);
     expect(find.bySemanticsLabel('Go to home'), findsNothing);
     expect(tester.takeException(), isNull);
   });

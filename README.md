@@ -70,7 +70,7 @@ this build are pending an emulator; the shared widget tests cover both layouts.
 - **Update check** — non-blocking public Gogs release check. **Update**
   downloads the APK and opens Android's installer; installation always needs
   user confirmation.
-- **Landscape, immersive, Android 10+** — no accounts, no telemetry, no
+- **Landscape, Android 10+** — no accounts, no telemetry, no
   notification-content scanning.
 
 ## Requirements
@@ -118,8 +118,8 @@ once the token is saved.
 | Album page heart | Add or remove the album from Jellyfin favorites |
 | Album page slider | Seek; elapsed / total time is shown beside it |
 | Volume − / Mute / + | Control the same media stream as the hardware keys |
-| Status strip | Time; the album page also has a Home button back to the dashboard |
-| Dashboard back button | Leaves the app (the dashboard is the root route) |
+| Status strip | Time in the top-right corner of both the dashboard and the album page |
+| Album page back button | Returns to the dashboard |
 | Settings → Theme / Accent | Light, Dark or Auto; six accent colors |
 | Settings → Prevent CarDash Jellyfin from sleeping | Keep the display on or use the system timeout |
 | Settings → Updates | Check, then Update to download and install |
