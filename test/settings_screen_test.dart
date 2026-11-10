@@ -143,7 +143,7 @@ void main() {
     expect(find.text('Jellyfin'), findsWidgets);
     expect(find.text('Updates'), findsOneWidget);
     expect(find.text('CarDash Jellyfin updates'), findsOneWidget);
-    expect(find.text('CarDash Jellyfin 1.0.0 · Android 10+'), findsOneWidget);
+    expect(find.text('CarDash Jellyfin 1.0.1 · Android 10+'), findsOneWidget);
 
     // The trimmed app has no launcher, media-access, OBD, speed, temperature
     // or PIN sections.
