@@ -11,17 +11,31 @@ releases API. Historical 1.0.x files remain in this folder.
 Install the latest release with:
 
 ```bash
-gh release download v1.2.0 \
+gh release download v1.2.1 \
   --repo kkazakov/cardash-jellyfin-android \
-  --pattern 'cardash-jellyfin-1.2.0.apk*'
-adb install -r cardash-jellyfin-1.2.0.apk
+  --pattern 'cardash-jellyfin-1.2.1.apk*'
+adb install -r cardash-jellyfin-1.2.1.apk
 ```
 
 Verify the download with:
 
 ```bash
-sha256sum -c cardash-jellyfin-1.2.0.apk.sha256
+sha256sum -c cardash-jellyfin-1.2.1.apk.sha256
 ```
+
+## 1.2.1 — album polish and dashboard carousels
+
+- **File:** `cardash-jellyfin-1.2.1.apk` (GitHub release asset)
+- **Version:** 1.2.1 (versionCode 5)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `f80916d434f3a9df2dbc7f4d752cb9300f9655505524362ff1b9380e8c315289`
+- **Signing:** project debug key copied from CarDash (`C2:8E:5B:0B:…:BE:ED`).
+- **Changes:** Now Playing cover opens the active album; Recently played,
+  Recently added and Random are single-row horizontal carousels; album header
+  shows only title and year; player drops `Track X of Y` for a full-width song
+  title; tracklist drops the `Tracks` heading, keeps the count/duration summary
+  and auto-scrolls the active row into view; cover swipe changes tracks with
+  first-track stop and last-track wrap.
 
 ## 1.2.0 — Mica redesign
 

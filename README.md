@@ -22,7 +22,7 @@ OBD-II, speed, weather, notification-listener, apps and PIN features.
 
 - [GitHub releases](https://github.com/kkazakov/cardash-jellyfin-android/releases) — universal APK attached to each release
 - [GitHub repository](https://github.com/kkazakov/cardash-jellyfin-android) — source code and issue tracker
-- Latest: `cardash-jellyfin-1.2.0.apk` (see [releases/README.md](releases/README.md))
+- Latest: `cardash-jellyfin-1.2.1.apk` (see [releases/README.md](releases/README.md))
 
 Each release attaches `cardash-jellyfin-<version>.apk`. The in-app updater
 checks the public GitHub releases API without blocking the dashboard and hands
@@ -299,11 +299,11 @@ export PATH="$HOME/.local/cardash-toolchain/flutter/bin:$JAVA_HOME/bin:$PATH"
 flutter build apk --release \
   --target-platform android-arm,android-arm64,android-x64
 cp build/app/outputs/flutter-apk/app-release.apk \
-  /tmp/cardash-jellyfin-1.2.0.apk
-sha256sum /tmp/cardash-jellyfin-1.2.0.apk
-gh release create v1.2.0 /tmp/cardash-jellyfin-1.2.0.apk \
-  --target main --title "CarDash Jellyfin 1.2.0" \
-  --notes-file releases/1.2.0.md
+  /tmp/cardash-jellyfin-1.2.1.apk
+sha256sum /tmp/cardash-jellyfin-1.2.1.apk
+gh release create v1.2.1 /tmp/cardash-jellyfin-1.2.1.apk \
+  --target main --title "CarDash Jellyfin 1.2.1" \
+  --notes-file releases/1.2.1.md
 ```
 
 The APK is attached to the GitHub release as
