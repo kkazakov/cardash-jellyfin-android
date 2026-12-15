@@ -1,38 +1,42 @@
-# CarDash Jellyfin implementation plan — Horizon redesign
+# CarDash Jellyfin implementation plan — Mica redesign
 
 _Last updated: 2026-12-15_
 
 ## 1. Current product
 
 CarDash Jellyfin is the standalone Flutter/Dart Android Jellyfin music client
-extracted from CarDash. The Horizon redesign applies the shared CarDash visual
+extracted from CarDash. The Mica redesign applies the shared CarDash visual
 language without reintroducing launcher features:
 
-- **Design system** — Deep Petrol dark (`#0A0E11` canvas) and warm porcelain
-  light (`#EDECE5` canvas); Manrope ExtraBold typography; Mint default accent
-  plus Sky, Amber, Rose, Violet and Teal; `LayoutScale` tiers for 1280×800
-  (standard), 1280×720 (wide) and 1024×600 (compact); large radii, 2–2.5 dp
-  strokes, raised-button rim and shadow; no blur or continuous decorative
+- **Design system** — Mica **Basalt dark** (`#06090F` canvas) and **Mist light**
+  (`#E9EEF5` canvas); Manrope 700 titles / 800 readings with a `1.12×`
+  interface text scale and 18 sp caption floor; Mint default accent plus Sky,
+  Amber, Rose, Violet and Teal; `LayoutScale` tiers for 1280×800 (standard),
+  1280×720 (wide) and 1024×600 (compact); 1.25 dp hairline borders, 14–24 dp
+  radii, mica sheen only on touch surfaces; no blur or continuous decorative
   animation.
-- **Shared shell** — `NavigationSpine` (fixed left rail with 92×116 dp Back and
-  Home tiles plus brand dots), `SubpageHeader` (46 sp title + subtitle) and the
-  framed top-right `StatusRibbon` (time only; speed/temperature are launcher
-  telemetry and intentionally absent). `SubpageShell` frames the Settings Hub,
-  all settings details and the album page. The dashboard root has no spine and
-  carries a standalone **Settings** button with an amber update dot.
+- **Shared shell** — `SubpageHeader` places a raised **Back** button beside the
+  title/subtitle, with the full-width body below and the framed top-right
+  `StatusRibbon` (time only; speed/temperature are launcher telemetry and
+  intentionally absent). `SubpageShell` frames the Settings Hub, all settings
+  details and the album page; there is no left rail or Home tile. The dashboard
+  root has no Back button and carries a standalone raised **Settings** button
+  with an amber update dot.
 - **Split Jellyfin dashboard** — persistent left Now Playing deck (`356 dp`
-  wide): artwork frame, Now playing pill, title/artist·album, seek slider,
-  previous/play-pause/next, volume fader with `−`/`+` and `%?` unconfirmed
-  state. Right library: pill tabs `Albums` / `Favorites` / disabled `Artists`,
-  raised Shuffle pill, and `Recently played` / `Recently added` / `Random`
-  sections in one vertical scroll with three-column album grids (active cover
-  border + 44 dp badge).
-- **Split album player** — left player panel (`520 dp`): flexible cover up to
-  276 dp, track title + `Track N of M`, artist, seek row, favorite heart,
-  previous/play-pause/next cluster and `−` / `Mute` / `+` volume row. Right
-  panel: header summary and full-height 96 dp track rows with active
-  `accentSoft` highlight, equalizer mark and duration.
-- **Settings Hub** — 2×2 giant tiles opening dedicated panels:
+  wide, raised mica panel): 16 dp artwork frame, Now playing pill,
+  title/artist·album, seek slider, previous/play-pause/next, volume fader with
+  `−`/`+` and `%?` unconfirmed state. Right library: pill tabs `Albums` /
+  `Favorites` / disabled `Artists`, raised Shuffle pill, and `Recently played`
+  / `Recently added` / `Random` sections in one vertical scroll with
+  three-column album grids (12 dp gap, 16 dp cover radius, active cover accent
+  border + 38 dp badge).
+- **Split album player** — left player panel (`520 dp`, raised mica panel):
+  flexible cover up to 236 dp, track title + `Track N of M`, artist, seek row,
+  favorite heart, previous/play-pause/next cluster and `−` / `Mute` / `+`
+  volume row. Right panel: header summary and full-height 78 dp track rows with
+  active `accentSoft` highlight, equalizer mark and duration.
+- **Settings Hub** — 2×2 raised Mica tiles with corner glyph watermarks opening
+  dedicated panels:
   - **General** — Light/Dark/Auto theme cards, Auto schedule pills, six accent
     circles, keep-awake switch and version info.
   - **Jellyfin** — server summary, enabled switch, URL field, Quick Connect code
@@ -40,9 +44,10 @@ language without reintroducing launcher features:
   - **Playback** — five streaming-quality cards, Random genre chips + Edit,
     playback notification permission.
   - **Updates** — version, GitHub release check, Update and Release page.
-- **Full-screen genre picker** — 16 dp inset overlay with dimmed barrier, 42 sp
-  title, search field, two-column family cards, five-selection cap and
-  Cancel/Save footer. `showHorizonOverlay` provides the shared overlay shell.
+- **Full-screen genre picker** — 16 dp inset raised panel with dimmed barrier,
+  32 sp title, search field, two-column family cards (16 dp radius), five-family
+  cap and Cancel/Save footer. `showHorizonOverlay` provides the shared overlay
+  shell.
 - **First-run flow** — no saved pairing opens the Settings Hub and automatically
   pushes the Jellyfin detail screen so the URL field is immediately visible;
   successful pairing pops to the dashboard. Quick Connect remains the only
@@ -79,9 +84,8 @@ language without reintroducing launcher features:
 lib/core/theme/       app_colors, accent_choice, app_theme, layout_scale,
                       theme_controller, theme_preference
 lib/core/widgets/     cockpit_panel, cockpit_button, cockpit_switch,
-                      navigation_spine, subpage_header, subpage_shell,
-                      status_ribbon, brand_dots, overlay_sheet, album_artwork,
-                      mini_equalizer, pressable, app_icon
+                      subpage_header, subpage_shell, status_ribbon, overlay_sheet,
+                      album_artwork, mini_equalizer, pressable, app_icon
 lib/features/jellyfin/  jellyfin_dashboard_controller,
                         jellyfin_dashboard_screen, jellyfin_album_screen,
                         jellyfin_playback_controller, duration_format
@@ -102,12 +106,14 @@ docs/screenshots/       1280×800 widget-test renders
 
 ## 4. Verification
 
-- [x] Horizon tokens/theme/widgets compiled with `flutter analyze`.
-- [x] Widget tests updated for split dashboard/album layouts, Settings Hub and
-      detail panels, full-screen genre picker and Jellyfin detail flow.
+- [x] Mica tokens/theme/widgets compiled with `flutter analyze`.
+- [x] Widget tests updated for Back-beside-title subpages (no left rail),
+      split dashboard/album layouts, Settings Hub and detail panels,
+      full-screen genre picker and Jellyfin detail flow.
 - [x] Overflow checks at 1280×800, 1280×720 and 1024×600 in light and dark
-      themes for dashboard, album, Settings Hub and every settings panel.
+      themes for dashboard, album, Settings Hub and every settings panel with
+      the larger `1.12×` interface text scale and 18 sp caption floor.
 - [x] GitHub update-service parser tests.
-- [x] `./tool/check.sh` passes; release APK built and attached to GitHub release
-      v1.1.0.
+- [x] `./tool/check.sh` passes; universal release APK `1.2.0+4` built with
+      JDK 21 and prepared for GitHub release `v1.2.0`.
 - [x] README, AGENTS.md, release notes and 1280×800 screenshots refreshed.

@@ -4,20 +4,21 @@ import '../theme/app_colors.dart';
 import '../theme/layout_scale.dart';
 import 'pressable.dart';
 
-/// The core panel surface: passive panels use `surface`, raised interactive
-/// surfaces use `surfaceStrong` with a brighter stroke, subtle top rim and
-/// shadow so touch targets separate clearly from backdrop.
+/// The core surface of the Mica system: passive panels stay flat with a
+/// hairline edge; raised interactive surfaces get the mica sheen, a short
+/// shadow and an optional accent halo when selected.
 class CockpitPanel extends StatelessWidget {
   const CockpitPanel({
     super.key,
     required this.child,
     this.padding,
-    this.radius = 30,
+    this.radius = 20,
     this.color,
     this.borderColor,
-    this.borderWidth = 2,
+    this.borderWidth = 1.25,
     this.raised = false,
     this.showShadow = true,
+    this.glowColor,
     this.onTap,
     this.onLongPress,
     this.semanticLabel,
@@ -32,6 +33,7 @@ class CockpitPanel extends StatelessWidget {
   final double borderWidth;
   final bool raised;
   final bool showShadow;
+  final Color? glowColor;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final String? semanticLabel;
@@ -41,43 +43,27 @@ class CockpitPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fill = color ?? (raised ? colors.surfaceStrong : colors.surface);
-    final stroke =
-        borderColor ?? (raised ? colors.borderStrong : colors.border);
-    final strokeWidth = borderWidth * l.scale;
     final r = l.dp(radius);
-    final boxShadow = raised && showShadow
-        ? [
-            BoxShadow(
-              color: colors.shadow.withValues(alpha: isDark ? 0.32 : 0.09),
-              blurRadius: l.dp(18),
-              offset: Offset(0, l.dp(6)),
-            ),
-          ]
-        : null;
-    final decoration = BoxDecoration(
-      color: raised ? null : fill,
-      gradient: raised
-          ? LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.alphaBlend(
-                  Colors.white.withValues(alpha: isDark ? 0.055 : 0.0),
-                  fill,
-                ),
-                fill,
-              ],
-            )
-          : null,
-      borderRadius: BorderRadius.circular(r),
-      border: Border.all(color: stroke, width: strokeWidth),
-      boxShadow: boxShadow,
-    );
+    final strokeWidth = l.dp(borderWidth);
+    final decoration = raised
+        ? colors.raisedSurface(
+            radius: r,
+            borderWidth: strokeWidth,
+            fill: color,
+            stroke: borderColor,
+            shadowed: showShadow,
+            glow: glowColor,
+          )
+        : colors.flatSurface(
+            radius: r,
+            borderWidth: strokeWidth,
+            fill: color,
+            stroke: borderColor,
+          );
     final content = Container(
-      padding: padding ?? EdgeInsets.all(l.dp(24)),
+      padding: padding ?? EdgeInsets.all(l.dp(20)),
       decoration: decoration,
+      clipBehavior: Clip.antiAlias,
       child: child,
     );
     if (onTap == null && onLongPress == null) return content;

@@ -7,7 +7,7 @@ import 'pressable.dart';
 
 enum CockpitButtonVariant { primary, raised, danger, ghost }
 
-/// Large pill/rounded button used for every action that matters while driving.
+/// Large rounded button used for every action that matters while driving.
 class CockpitButton extends StatelessWidget {
   const CockpitButton({
     super.key,
@@ -24,7 +24,7 @@ class CockpitButton extends StatelessWidget {
     this.expand = false,
     this.enabled = true,
     this.semanticLabel,
-    this.radius = 24,
+    this.radius = 14,
   });
 
   final String label;
@@ -46,70 +46,76 @@ class CockpitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final active = enabled && onTap != null;
     final Color fill;
     final Color fg;
     final Color stroke;
-    final bool shadow;
     switch (variant) {
       case CockpitButtonVariant.primary:
         fill = colors.accent;
         fg = colors.accentInk;
         stroke = colors.accent;
-        shadow = true;
       case CockpitButtonVariant.raised:
         fill = colors.surfaceStrong;
         fg = colors.ink;
-        stroke = colors.borderBright;
-        shadow = true;
+        stroke = colors.borderStrong;
       case CockpitButtonVariant.danger:
         fill = colors.dangerSoft;
         fg = colors.danger;
-        stroke = colors.danger;
-        shadow = false;
+        stroke = colors.danger.withValues(alpha: 0.38);
       case CockpitButtonVariant.ghost:
         fill = Colors.transparent;
         fg = colors.ink;
         stroke = colors.borderStrong;
-        shadow = false;
     }
-    final h = height ?? l.dp(78);
-    final iconSz = iconSize ?? l.sp(28);
-    final textSz = fontSize ?? l.sp(26);
-    final decoration = BoxDecoration(
-      color:
-          (variant == CockpitButtonVariant.raised ||
-              variant == CockpitButtonVariant.primary)
-          ? null
-          : fill,
-      gradient:
-          (variant == CockpitButtonVariant.raised ||
-              variant == CockpitButtonVariant.primary)
-          ? LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.alphaBlend(
-                  Colors.white.withValues(alpha: isDark ? 0.07 : 0.12),
-                  fill,
-                ),
-                fill,
-              ],
-            )
-          : null,
-      borderRadius: BorderRadius.circular(l.dp(radius)),
-      border: Border.all(color: stroke, width: l.dp(2.5)),
-      boxShadow: shadow
-          ? [
-              BoxShadow(
-                color: colors.shadow.withValues(alpha: isDark ? 0.34 : 0.10),
-                blurRadius: l.dp(16),
-                offset: Offset(0, l.dp(5)),
+    final h = height ?? l.dp(66);
+    final iconSz = iconSize ?? l.sp(24);
+    final textSz = fontSize ?? l.sp(22);
+    final r = l.dp(radius);
+
+    final BoxDecoration decoration;
+    switch (variant) {
+      case CockpitButtonVariant.primary:
+        decoration = BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(
+                Colors.white.withValues(alpha: colors.isDark ? 0.12 : 0.10),
+                colors.accent,
               ),
-            ]
-          : null,
-    );
+              colors.accent,
+            ],
+          ),
+          borderRadius: BorderRadius.circular(r),
+          border: Border.all(color: stroke, width: l.dp(1.25)),
+          boxShadow: [
+            BoxShadow(
+              color: colors.accent.withValues(
+                alpha: colors.isDark ? 0.18 : 0.16,
+              ),
+              blurRadius: l.dp(14),
+              spreadRadius: -3,
+              offset: Offset(0, l.dp(4)),
+            ),
+          ],
+        );
+      case CockpitButtonVariant.raised:
+        decoration = colors.raisedSurface(radius: r, borderWidth: l.dp(1.25));
+      case CockpitButtonVariant.danger:
+        decoration = BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(r),
+          border: Border.all(color: stroke, width: l.dp(1.25)),
+        );
+      case CockpitButtonVariant.ghost:
+        decoration = BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(r),
+          border: Border.all(color: stroke, width: l.dp(1.25)),
+        );
+    }
 
     final content = Opacity(
       opacity: active ? 1 : 0.42,
@@ -118,7 +124,7 @@ class CockpitButton extends StatelessWidget {
         constraints: minWidth == null
             ? null
             : BoxConstraints(minWidth: l.dp(minWidth!)),
-        padding: padding ?? EdgeInsets.symmetric(horizontal: l.dp(26)),
+        padding: padding ?? EdgeInsets.symmetric(horizontal: l.dp(22)),
         alignment: Alignment.center,
         decoration: decoration,
         child: Row(
@@ -127,10 +133,10 @@ class CockpitButton extends StatelessWidget {
           children: [
             if (iconAsset != null) ...[
               AppIcon(iconAsset!, size: iconSz, color: fg),
-              SizedBox(width: l.dp(12)),
+              SizedBox(width: l.dp(10)),
             ] else if (icon != null) ...[
               Icon(icon, size: iconSz, color: fg),
-              SizedBox(width: l.dp(12)),
+              SizedBox(width: l.dp(10)),
             ],
             Flexible(
               child: Text(
@@ -140,9 +146,10 @@ class CockpitButton extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: textSz,
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   height: 1.1,
+                  letterSpacing: -0.1,
                   color: fg,
                 ),
               ),
@@ -157,7 +164,7 @@ class CockpitButton extends StatelessWidget {
             onTap: onTap,
             semanticLabel: semanticLabel ?? label,
             pressedScale: 0.96,
-            borderRadius: BorderRadius.circular(l.dp(radius)),
+            borderRadius: BorderRadius.circular(r),
             child: content,
           )
         : content;

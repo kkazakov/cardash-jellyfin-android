@@ -8,13 +8,14 @@ pairing, genre grouping, streaming-quality choice and Media3 background
 playback extracted from the CarDash launcher. The launcher, OBD-II, speed,
 weather, notification-listener, apps and PIN features are intentionally absent.
 
-The UI follows the **CarDash Horizon** design language: Deep Petrol dark and
-warm porcelain light themes, Manrope ExtraBold typography, a fixed left
-Navigation Spine on subpages, a framed time-only Status Ribbon, a 2×2 Settings
-Hub opening dedicated large-control panels, a split Jellyfin dashboard
-(persistent Now Playing deck + three-column library) and a split album player
-(player panel + full-height tracklist). The genre picker is a full-screen
-two-column overlay.
+The UI follows the **CarDash Mica** design language: cool Basalt dark and Mist
+light themes, hairline 1.25 dp edges, 14–24 dp radii, Manrope 700 titles / 800
+readings with a 1.12× interface text scale and 18 sp caption floor, a raised
+Back button beside the title with full-width body below (no left rail), a
+framed time-only Status Ribbon, a 2×2 Settings Hub opening dedicated
+large-control panels, a split Jellyfin dashboard (persistent Now Playing deck +
+three-column library) and a split album player (player panel + tracklist). The
+genre picker is a full-screen two-column overlay.
 
 Stack: Flutter 3.47.8 / Dart 3.13.7, Android minSdk 29 (Android 10),
 compile/targetSdk 36, Kotlin bridges, AGP 9.1.0, Gradle 9.3.1, JDK 21. Package
@@ -55,16 +56,18 @@ the widget tests are the parity gate.
 
 ## 3. Architecture
 
-- `lib/core/theme/` — Horizon tokens (`AppColors`: `surfaceLayer`,
-  `borderStrong`, `borderBright`, `inkDim`, `dangerSoft`, etc.),
-  `AccentChoice` (storage keys preserved: `green` = Mint, plus Sky, Amber,
-  Rose, Violet, Teal), `AppTheme` (Manrope ExtraBold scale, 13 dp slider,
-  24 dp inputs), `LayoutScale` (standard/wide/compact tiers), `ThemeController`,
-  `ThemePreference`.
-- `lib/core/widgets/` — `CockpitPanel`, `CockpitButton`, `CockpitSwitch`,
-  `NavigationSpine`, `SubpageHeader`, `SubpageShell`, `StatusRibbon` (time-only),
-  `BrandDots`, `showHorizonOverlay`, `AlbumArtwork` (deterministic offline
-  placeholder), `MiniEqualizer`, plus `Pressable`, `AppIcon`.
+- `lib/core/theme/` — **Mica** tokens (`AppColors` Basalt/Mist plus
+  `flatSurface` / `raisedSurface` helpers, `surfaceLayer`, `borderStrong`,
+  `borderBright`, `inkDim`, `dangerSoft`, etc.), `AccentChoice` (storage keys
+  preserved: `green` = Mint, plus Sky, Amber, Rose, Violet, Teal), `AppTheme`
+  (Manrope 700 titles / 800 readings, 8 dp slider, 14 dp inputs), `LayoutScale`
+  (standard/wide/compact tiers with 1.12 text scale, 18 sp caption floor and
+  `playerWidth`), `ThemeController`, `ThemePreference`.
+- `lib/core/widgets/` — `CockpitPanel` (flat or raised mica surface),
+  `CockpitButton`, `CockpitSwitch`, `SubpageHeader` (Back + title + ribbon),
+  `SubpageShell` (full-width body), `StatusRibbon` (time-only),
+  `showHorizonOverlay`, `AlbumArtwork` (deterministic offline placeholder),
+  `MiniEqualizer`, plus `Pressable`, `AppIcon`.
 - `lib/core/display_controller.dart` — keep-awake flag.
 - `lib/data/models/` — Jellyfin library/connection/playback, `MediaPlayback`,
   `VolumeInfo`, `UpdateInfo`.
@@ -115,11 +118,16 @@ Rules:
   scale base dp/sp design dimensions with `l.dp(...)` / `l.sp(...)`. Never
   hard-code theme colors outside the token files (the deterministic
   `AlbumArtwork` placeholder palette is the one documented exception).
-- Use shared Horizon widgets: `CockpitPanel` for panels/raised cards,
-  `CockpitButton` for actions (primary/raised/danger), `CockpitSwitch` for
-  toggles, `SubpageShell` for every subpage (spine + header + ribbon),
-  `showHorizonOverlay` for full-screen pickers. Use `Pressable` for the 110 ms
-  press-scale feedback.
+- Use shared Mica widgets: `CockpitPanel` for flat panels and raised/selected
+  cards (`raised: true`, optional `glowColor`), `CockpitButton` for actions
+  (primary/raised/danger), `CockpitSwitch` for toggles, `SubpageShell` +
+  `SubpageHeader` + `StatusRibbon` for every subpage (Back beside title, no
+  left rail), `showHorizonOverlay` for full-screen pickers. Use `Pressable` for
+  the 110 ms press-scale feedback.
+- Mica style: cool low-chroma chrome, 1.25 dp hairline borders, 14–24 dp radii,
+  mica sheen only on touch surfaces. Reserve the accent for active/selected
+  controls and readings. Do not reintroduce thick 2.5 dp outlines or 30 dp
+  panel radii.
 - All UI copy is sentence case (except the CarDash Jellyfin name). Keep copy
   short and functional.
 - New native methods: add them to `LauncherPlatform`, `NativeBridge`, the
@@ -191,16 +199,18 @@ Rules:
 - `FLAG_KEEP_SCREEN_ON` is controlled by `DisplayController` from
   `display.keepScreenOn` (default on) through `SystemBridge`; do not hard-code
   it in `MainActivity` or use a wake lock.
-- Horizon status ribbon: time-only on the dashboard and every subpage
-  (`StatusRibbon`, `ValueKey('status-ribbon')`). Speed and temperature are
-  launcher telemetry and must not be reintroduced. The ribbon keeps
-  `FontFeature.tabularFigures()` and respects the 12/24-hour system setting.
+- Mica status ribbon: time-only on the dashboard and every subpage
+  (`StatusRibbon`, `ValueKey('status-ribbon')`, hairline flat surface, 18 dp
+  radius). Speed and temperature are launcher telemetry and must not be
+  reintroduced. The ribbon keeps `FontFeature.tabularFigures()` and respects
+  the 12/24-hour system setting.
 - Navigation: the dashboard is the app root and has no Back/Home spine; its
-  header has a standalone **Settings** button (`Open settings` +
+  header has a standalone raised **Settings** button (`Open settings` +
   `ValueKey('settings-update-dot')` when an update is ready). Settings Hub,
-  Settings details and the album page use `SubpageShell` with the fixed left
-  Navigation Spine (`Back` + `Home`). Settings Hub Back exits the app when it
-  is the root route; otherwise it pops. Home pops to the first route.
+  Settings details and the album page use `SubpageShell` with a raised **Back**
+  button directly beside the title and full-width content below. Settings Hub
+  Back exits the app when it is the root route; otherwise it pops. There is no
+  Home tile or left rail. Lock/PIN-style brand marks are not used elsewhere.
 - Settings Hub is a 2×2 grid: **General**, **Jellyfin**, **Playback**,
   **Updates**. Jellyfin detail owns the server summary, enabled switch and
   Quick Connect flow. Playback detail owns streaming quality (five horizontal
@@ -229,24 +239,24 @@ Rules:
   and reporter. Focus loss pauses and keeps position, a transient loss resumes
   on gain, a permanent loss abandons focus. Progressive/transcoded streams may
   report no Media3 duration; the bridge falls back to the queued item duration.
-- Dashboard layout: content padding from `LayoutScale`, gap 14 dp, left Now
+- Dashboard layout: content padding from `LayoutScale`, gap 12 dp, left Now
   Playing deck `356 dp` wide (326 wide / 284 compact). The deck shows cover,
   Now playing pill, title/artist·album, seek slider with local drag state,
   previous/play-pause/next, and the system volume fader with `−`/`+` and `%?`
   unconfirmed state. Right side: pill tabs `Albums` / `Favorites` /
-  disabled `Artists`, Shuffle pill (disabled without genres or on load error),
-  and `Recently played` / `Recently added` / `Random` sections in one vertical
-  scroll with 3-column grids (`_AlbumGrid`, 14 dp gap, square covers, active
-  cover accent border + 44 dp badge). The controller still fetches up to 6
-  albums per section. Favorites refreshes on selection and after album close;
+  disabled `Artists`, raised Shuffle pill (disabled without genres or on load
+  error), and `Recently played` / `Recently added` / `Random` sections in one
+  vertical scroll with 3-column grids (`_AlbumGrid`, 12 dp gap, square covers,
+  active cover accent border + 38 dp badge). The controller still fetches up to
+  6 albums per section. Favorites refreshes on selection and after album close;
   selecting a Random album re-rolls Random after playback starts.
-- Album page layout: `SubpageShell` + left player panel `520 dp` wide (key
-  `ValueKey('jellyfin-album-progress-card')`, cover key
-  `ValueKey('jellyfin-album-cover')`) and right tracklist panel (key
-  `ValueKey('jellyfin-album-track-list')`). Player: cover (flexible up to 276
+- Album page layout: `SubpageShell` (Back beside title, no left rail) + left
+  player panel `520 dp` wide (key `ValueKey('jellyfin-album-progress-card')`,
+  cover key `ValueKey('jellyfin-album-cover')`) and right tracklist panel (key
+  `ValueKey('jellyfin-album-track-list')`). Player: cover (flexible up to 236
   dp), track title + `Track N of M`, artist, seek slider with drag state,
   centered previous/play-pause/next cluster with heart at left, and `−` /
-  `Mute`/`Unmute` / `+` volume row. Tracklist rows are at least 96 dp tall,
+  `Mute`/`Unmute` / `+` volume row. Tracklist rows are at least 78 dp tall,
   show index, title, active equalizer and duration; active row uses
   `accentSoft` + accent border. Header wins: album year appended when Jellyfin
   provides it and not already in the name.
@@ -272,13 +282,13 @@ Rules:
   offline/null, so screenshots and tests need no network.
 - `Pressable` excludes child semantics when `semanticLabel` is provided, so
   semantics finders see exactly the label (`Mute`, `Shuffle random albums`,
-  `Open settings`, `Back`, `Home`, etc.). Do not remove that unless every
-  labelled control drops its inner text semantics separately.
+  `Open settings`, `Back`, etc.). Do not remove that unless every labelled
+  control drops its inner text semantics separately.
 - Screenshots in `docs/screenshots/` are 1280×800 Flutter widget-test renders
   with the bundled Manrope font, offline `AlbumArtwork` placeholders and forced
   24-hour ribbon formatting. Recapture them from a temporary widget-test harness
-  with `FontLoader('Manrope')` and `matchesGoldenFile(..., --update-goldens)`,
-  then delete the harness so `flutter test` stays deterministic.
+  with `FontLoader('Manrope')` plus `MaterialIcons`, then delete the harness so
+  `flutter test` stays deterministic.
 - `tool/emulator.sh` uses the prepared AVDs when installed; there are currently
   none on this host. ADB screenshots can use `tool/screenshot.sh <name>` on a
   real device.
@@ -293,7 +303,7 @@ Release checklist:
 
 1. Keep `version:` in `pubspec.yaml` and `appVersion` in
    `lib/core/app_version.dart` identical. Increment the build number
-   (`versionCode`).
+   (`versionCode`), currently `1.2.0+4`.
 2. Run `./tool/check.sh` (analyze + format check + tests).
 3. Build the universal APK with JDK 21:
    `flutter build apk --release --target-platform android-arm,android-arm64,android-x64`.

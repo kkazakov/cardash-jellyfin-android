@@ -89,7 +89,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
           Expanded(
             flex: 500,
             child: CockpitPanel(
-              padding: EdgeInsets.all(l.dp(24)),
+              padding: EdgeInsets.all(l.dp(22)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -97,10 +97,10 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
                     children: [
                       SettingsIconChip(
                         iconAsset: 'assets/icons/headphones.svg',
-                        size: l.dp(92),
-                        iconSize: l.dp(48),
+                        size: l.dp(64),
+                        iconSize: l.dp(34),
                       ),
-                      SizedBox(width: l.dp(18)),
+                      SizedBox(width: l.dp(16)),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,20 +109,20 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
                               'Jellyfin server',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: settingsTitleStyle(context, 36),
+                              style: settingsTitleStyle(context, 28),
                             ),
-                            SizedBox(height: l.dp(6)),
+                            SizedBox(height: l.dp(3)),
                             Row(
                               children: [
                                 Container(
-                                  width: l.dp(12),
-                                  height: l.dp(12),
+                                  width: l.dp(9),
+                                  height: l.dp(9),
                                   decoration: BoxDecoration(
                                     color: statusColor,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
-                                SizedBox(width: l.dp(9)),
+                                SizedBox(width: l.dp(7)),
                                 Expanded(
                                   child: Text(
                                     statusLabel,
@@ -130,7 +130,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
                                     overflow: TextOverflow.ellipsis,
                                     style: settingsMutedStyle(
                                       context,
-                                      24,
+                                      19,
                                       color: statusColor,
                                     ),
                                   ),
@@ -142,8 +142,8 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
                       ),
                     ],
                   ),
-                  SizedBox(height: l.dp(18)),
-                  SettingsDivider(),
+                  SizedBox(height: l.dp(16)),
+                  const SettingsDivider(),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
@@ -173,7 +173,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
                                   children: [
                                     Text(
                                       'Jellyfin',
-                                      style: settingsTitleStyle(context, 28),
+                                      style: settingsTitleStyle(context, 24),
                                     ),
                                     SizedBox(height: l.dp(3)),
                                     Text(
@@ -182,7 +182,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
                                           : 'Off — no network requests',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: settingsMutedStyle(context, 20),
+                                      style: settingsMutedStyle(context, 16),
                                     ),
                                   ],
                                 ),
@@ -206,7 +206,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
                               jellyfin.error!,
                               style: settingsMutedStyle(
                                 context,
-                                20,
+                                17,
                                 color: colors.danger,
                               ),
                             ),
@@ -221,8 +221,8 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
                       label: 'Remove pairing',
                       variant: CockpitButtonVariant.danger,
                       expand: true,
-                      height: l.dp(84),
-                      fontSize: l.sp(26),
+                      height: l.dp(60),
+                      fontSize: l.sp(21),
                       onTap: () {
                         unawaited(jellyfin.removePairing());
                       },
@@ -236,7 +236,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
           Expanded(
             flex: 540,
             child: CockpitPanel(
-              padding: EdgeInsets.all(l.dp(24)),
+              padding: EdgeInsets.all(l.dp(22)),
               child: SingleChildScrollView(
                 child: _buildConnectionPanel(context, theme, jellyfin, colors),
               ),
@@ -260,13 +260,13 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: settingsTitleStyle(context, 36)),
-          SizedBox(height: l.dp(5)),
+          Text(title, style: settingsTitleStyle(context, 28)),
+          SizedBox(height: l.dp(4)),
           Text(
             subtitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: settingsMutedStyle(context, 22),
+            style: settingsMutedStyle(context, 18),
           ),
         ],
       );
@@ -283,24 +283,27 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
           SizedBox(height: l.dp(16)),
           if (jellyfin.error != null)
             Container(
-              padding: EdgeInsets.all(l.dp(16)),
+              padding: EdgeInsets.all(l.dp(14)),
               decoration: BoxDecoration(
                 color: colors.dangerSoft,
-                borderRadius: BorderRadius.circular(l.dp(20)),
-                border: Border.all(color: colors.danger, width: l.dp(2)),
+                borderRadius: BorderRadius.circular(l.dp(16)),
+                border: Border.all(
+                  color: colors.danger.withValues(alpha: 0.35),
+                  width: l.dp(1.25),
+                ),
               ),
               child: Text(
                 jellyfin.error!,
-                style: settingsMutedStyle(context, 21, color: colors.danger),
+                style: settingsMutedStyle(context, 18, color: colors.danger),
               ),
             ),
-          SizedBox(height: l.dp(18)),
+          SizedBox(height: l.dp(16)),
           CockpitButton(
             label: 'Pair again',
             iconAsset: 'assets/icons/headphones.svg',
             expand: true,
-            height: l.dp(84),
-            fontSize: l.sp(26),
+            height: l.dp(60),
+            fontSize: l.sp(21),
             onTap: () => unawaited(jellyfin.pairAgain()),
           ),
         ],
@@ -319,27 +322,30 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
           SizedBox(height: l.dp(16)),
           Container(
             padding: EdgeInsets.symmetric(
-              horizontal: l.dp(22),
-              vertical: l.dp(20),
+              horizontal: l.dp(20),
+              vertical: l.dp(16),
             ),
             decoration: BoxDecoration(
               color: colors.accentSoft,
-              borderRadius: BorderRadius.circular(l.dp(26)),
-              border: Border.all(color: colors.accent, width: l.dp(2)),
+              borderRadius: BorderRadius.circular(l.dp(18)),
+              border: Border.all(
+                color: colors.accent.withValues(alpha: 0.35),
+                width: l.dp(1.25),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Quick Connect code',
-                  style: settingsMutedStyle(context, 20),
+                  style: settingsMutedStyle(context, 16),
                 ),
-                SizedBox(height: l.dp(8)),
+                SizedBox(height: l.dp(6)),
                 SelectableText(
                   code,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(56),
+                    fontSize: l.sp(48),
                     fontWeight: FontWeight.w800,
                     fontVariations: const [FontVariation('wght', 800)],
                     height: 1.05,
@@ -368,7 +374,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
                   jellyfin.error ?? 'Waiting for approval in Jellyfin…',
                   style: settingsMutedStyle(
                     context,
-                    21,
+                    18,
                     color: jellyfin.error != null
                         ? colors.danger
                         : colors.inkMuted,
@@ -382,8 +388,8 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
             label: 'Cancel',
             variant: CockpitButtonVariant.raised,
             expand: true,
-            height: l.dp(84),
-            fontSize: l.sp(26),
+            height: l.dp(60),
+            fontSize: l.sp(21),
             onTap: jellyfin.cancelPairing,
           ),
         ],
@@ -403,8 +409,8 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
             label: 'Turn on Jellyfin',
             iconAsset: 'assets/icons/headphones.svg',
             expand: true,
-            height: l.dp(84),
-            fontSize: l.sp(26),
+            height: l.dp(60),
+            fontSize: l.sp(21),
             onTap: () => unawaited(jellyfin.setEnabled(true)),
           ),
         ],
@@ -436,7 +442,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
               Expanded(
                 child: Text(
                   'Connected · ${jellyfin.userName ?? 'Signed in'}',
-                  style: settingsMutedStyle(context, 22, color: colors.accent),
+                  style: settingsMutedStyle(context, 18, color: colors.accent),
                 ),
               ),
             ],
@@ -447,8 +453,8 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
             iconAsset: 'assets/icons/refresh-cw.svg',
             variant: CockpitButtonVariant.raised,
             expand: true,
-            height: l.dp(84),
-            fontSize: l.sp(26),
+            height: l.dp(60),
+            fontSize: l.sp(21),
             enabled: !busy,
             onTap: () => unawaited(jellyfin.checkNow()),
           ),
@@ -456,7 +462,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
             SizedBox(height: l.dp(12)),
             Text(
               jellyfin.error!,
-              style: settingsMutedStyle(context, 20, color: colors.danger),
+              style: settingsMutedStyle(context, 17, color: colors.danger),
             ),
           ],
         ],
@@ -497,8 +503,8 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
           label: busy ? 'Connecting…' : 'Connect',
           iconAsset: 'assets/icons/globe.svg',
           expand: true,
-          height: l.dp(84),
-          fontSize: l.sp(26),
+          height: l.dp(60),
+          fontSize: l.sp(21),
           enabled: !busy,
           onTap: () {
             _urlFocus.unfocus();
@@ -509,7 +515,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
           SizedBox(height: l.dp(12)),
           Text(
             jellyfin.error!,
-            style: settingsMutedStyle(context, 20, color: colors.danger),
+            style: settingsMutedStyle(context, 17, color: colors.danger),
           ),
         ],
         if (offline) ...[
@@ -518,8 +524,8 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
             label: 'Retry now',
             variant: CockpitButtonVariant.raised,
             expand: true,
-            height: l.dp(76),
-            fontSize: l.sp(25),
+            height: l.dp(56),
+            fontSize: l.sp(20),
             onTap: () => unawaited(jellyfin.checkNow()),
           ),
         ],
@@ -538,7 +544,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
               SizedBox(width: l.dp(10)),
               Text(
                 'Checking the server…',
-                style: settingsMutedStyle(context, 20),
+                style: settingsMutedStyle(context, 16),
               ),
             ],
           ),
@@ -548,7 +554,7 @@ class _JellyfinDetailScreenState extends State<JellyfinDetailScreen>
             jellyfin.hasSession
                 ? 'CarDash Jellyfin reuses the saved pairing. Connect to check it, or enter a different server URL.'
                 : 'Press Connect to pair this server with a Quick Connect code.',
-            style: settingsMutedStyle(context, 20),
+            style: settingsMutedStyle(context, 16),
           ),
         ],
       ],
@@ -599,7 +605,7 @@ class _ServerInfoRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: settingsMutedStyle(context, 22)),
+          Text(label, style: settingsMutedStyle(context, 18)),
           SizedBox(width: l.dp(14)),
           Expanded(
             child: Text(
@@ -609,9 +615,9 @@ class _ServerInfoRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontSize: l.sp(24),
-                fontWeight: FontWeight.w800,
-                fontVariations: const [FontVariation('wght', 800)],
+                fontSize: l.sp(20),
+                fontWeight: FontWeight.w700,
+                fontVariations: const [FontVariation('wght', 700)],
                 height: 1.15,
                 color: colors.ink,
               ),

@@ -11,17 +11,30 @@ releases API. Historical 1.0.x files remain in this folder.
 Install the latest release with:
 
 ```bash
-gh release download v1.1.0 \
+gh release download v1.2.0 \
   --repo kkazakov/cardash-jellyfin-android \
-  --pattern 'cardash-jellyfin-1.1.0.apk*'
-adb install -r cardash-jellyfin-1.1.0.apk
+  --pattern 'cardash-jellyfin-1.2.0.apk*'
+adb install -r cardash-jellyfin-1.2.0.apk
 ```
 
 Verify the download with:
 
 ```bash
-sha256sum -c cardash-jellyfin-1.1.0.apk.sha256
+sha256sum -c cardash-jellyfin-1.2.0.apk.sha256
 ```
+
+## 1.2.0 — Mica redesign
+
+- **File:** `cardash-jellyfin-1.2.0.apk` (GitHub release asset)
+- **Version:** 1.2.0 (versionCode 4)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `a178d593bcbf593f7a9b1a8e265146179d1bc87f1a4d88c75864c0130397a002`
+- **Signing:** project debug key copied from CarDash (`C2:8E:5B:0B:…:BE:ED`).
+- **Changes:** CarDash Mica redesign — Basalt dark / Mist light themes, 1.25 dp
+  hairlines, 14–24 dp radii, larger 1.12× text with 18 sp caption floor, Back
+  button beside the title with full-width body (no left Navigation Spine or
+  Home tile), restyled dashboard, album player, Settings Hub/detail panels and
+  genre picker, plus refreshed screenshots.
 
 ## 1.1.0 — Horizon redesign
 

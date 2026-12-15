@@ -37,20 +37,20 @@ class PlaybackSettingsScreen extends StatelessWidget {
           Expanded(
             flex: 580,
             child: CockpitPanel(
-              padding: EdgeInsets.all(l.dp(24)),
+              padding: EdgeInsets.all(l.dp(22)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
                     'Streaming quality',
-                    style: settingsTitleStyle(context, 34),
+                    style: settingsTitleStyle(context, 24),
                   ),
-                  SizedBox(height: l.dp(4)),
+                  SizedBox(height: l.dp(3)),
                   Text(
                     'Applies to the next album',
-                    style: settingsMutedStyle(context, 21),
+                    style: settingsMutedStyle(context, 16),
                   ),
-                  SizedBox(height: l.dp(18)),
+                  SizedBox(height: l.dp(14)),
                   Row(
                     children: [
                       for (
@@ -58,7 +58,7 @@ class PlaybackSettingsScreen extends StatelessWidget {
                         index < JellyfinAudioQuality.values.length;
                         index++
                       ) ...[
-                        if (index > 0) SizedBox(width: l.dp(10)),
+                        if (index > 0) SizedBox(width: l.dp(8)),
                         Expanded(
                           child: _QualityCard(
                             quality: JellyfinAudioQuality.values[index],
@@ -75,29 +75,27 @@ class PlaybackSettingsScreen extends StatelessWidget {
                       ],
                     ],
                   ),
-                  SizedBox(height: l.dp(18)),
-                  SettingsDivider(),
-                  SizedBox(height: l.dp(18)),
+                  SizedBox(height: l.dp(16)),
+                  const SettingsDivider(),
+                  SizedBox(height: l.dp(16)),
                   Text(
                     jellyfin.audioQuality.isDirect
                         ? 'Direct plays the original file from your server.'
                         : 'Transcodes to MP3 at ${jellyfin.audioQuality.label}.',
-                    style: settingsMutedStyle(context, 22),
+                    style: settingsMutedStyle(context, 17),
                   ),
                   const Spacer(),
                   Row(
                     children: [
                       SettingsIconChip(
                         iconAsset: 'assets/icons/info.svg',
-                        size: l.dp(56),
-                        iconSize: l.dp(28),
                         accent: false,
                       ),
-                      SizedBox(width: l.dp(14)),
+                      SizedBox(width: l.dp(12)),
                       Expanded(
                         child: Text(
                           'The choice applies the next time you start an album.',
-                          style: settingsMutedStyle(context, 20),
+                          style: settingsMutedStyle(context, 16),
                         ),
                       ),
                     ],
@@ -106,11 +104,11 @@ class PlaybackSettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: l.dp(16)),
+          SizedBox(width: l.gap),
           Expanded(
             flex: 500,
             child: CockpitPanel(
-              padding: EdgeInsets.all(l.dp(24)),
+              padding: EdgeInsets.all(l.dp(22)),
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,15 +120,15 @@ class PlaybackSettingsScreen extends StatelessWidget {
                             'Random genres',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: settingsTitleStyle(context, 34),
+                            style: settingsTitleStyle(context, 24),
                           ),
                         ),
                         SizedBox(width: l.dp(12)),
                         CockpitButton(
                           label: 'Edit',
-                          height: l.dp(68),
-                          fontSize: l.sp(24),
-                          padding: EdgeInsets.symmetric(horizontal: l.dp(24)),
+                          height: l.dp(54),
+                          fontSize: l.sp(20),
+                          padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
                           enabled: jellyfin.configured,
                           onTap: jellyfin.configured
                               ? () => _openGenres(context, jellyfin)
@@ -143,14 +141,14 @@ class PlaybackSettingsScreen extends StatelessWidget {
                       selections: jellyfin.genreSelections,
                       configured: jellyfin.configured,
                     ),
-                    SizedBox(height: l.dp(12)),
+                    SizedBox(height: l.dp(10)),
                     Text(
                       'Up to 5 genre families feed the Random row.',
-                      style: settingsMutedStyle(context, 20),
+                      style: settingsMutedStyle(context, 16),
                     ),
-                    SizedBox(height: l.dp(18)),
-                    SettingsDivider(),
-                    SizedBox(height: l.dp(18)),
+                    SizedBox(height: l.dp(16)),
+                    const SettingsDivider(),
+                    SizedBox(height: l.dp(16)),
                     _PlaybackNotificationSection(
                       playback: playback,
                       accent: colors.accent,
@@ -204,14 +202,14 @@ class _QualityCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         curve: Curves.easeOutCubic,
-        height: l.dp(112),
+        height: l.dp(92),
         padding: EdgeInsets.symmetric(horizontal: l.dp(8)),
         decoration: BoxDecoration(
-          color: selected ? colors.accent : colors.surfaceStrong,
-          borderRadius: BorderRadius.circular(l.dp(22)),
+          color: selected ? colors.accentSoft : colors.surfaceLayer,
+          borderRadius: BorderRadius.circular(l.dp(16)),
           border: Border.all(
-            color: selected ? colors.accent : colors.borderStrong,
-            width: l.dp(2),
+            color: selected ? colors.accent : colors.border,
+            width: l.dp(selected ? 1.5 : 1.25),
           ),
         ),
         child: FittedBox(
@@ -223,25 +221,23 @@ class _QualityCard extends StatelessWidget {
                 title,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(26),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontSize: l.sp(21),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   height: 1.1,
-                  color: selected ? colors.accentInk : colors.ink,
+                  color: colors.ink,
                 ),
               ),
-              SizedBox(height: l.dp(4)),
+              SizedBox(height: l.dp(3)),
               Text(
                 sublabel,
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: l.sp(16),
-                  fontWeight: FontWeight.w700,
-                  fontVariations: const [FontVariation('wght', 700)],
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
                   height: 1.1,
-                  color: selected
-                      ? colors.accentInk.withValues(alpha: 0.82)
-                      : colors.inkMuted,
+                  color: selected ? colors.accent : colors.inkMuted,
                 ),
               ),
             ],
@@ -269,7 +265,7 @@ class _GenreSummary extends StatelessWidget {
             : 'Pair Jellyfin first',
         style: settingsMutedStyle(
           context,
-          22,
+          17,
           color: configured ? colors.inkMuted : colors.inkDim,
         ),
       );
@@ -280,12 +276,12 @@ class _GenreSummary extends StatelessWidget {
       children: [
         for (final selection in selections)
           Container(
-            height: l.dp(62),
-            padding: EdgeInsets.symmetric(horizontal: l.dp(20)),
+            height: l.dp(46),
+            padding: EdgeInsets.symmetric(horizontal: l.dp(16)),
             decoration: BoxDecoration(
-              color: colors.surfaceStrong,
+              color: colors.surfaceLayer,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+              border: Border.all(color: colors.border, width: l.dp(1.25)),
             ),
             child: Center(
               widthFactor: 1,
@@ -293,9 +289,9 @@ class _GenreSummary extends StatelessWidget {
                 selection.label,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(23),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontSize: l.sp(19),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
                   color: colors.ink,
                 ),
               ),
@@ -375,23 +371,23 @@ class _PlaybackNotificationSectionState
                 children: [
                   Text(
                     'Playback notifications',
-                    style: settingsTitleStyle(context, 30),
+                    style: settingsTitleStyle(context, 24),
                   ),
-                  SizedBox(height: l.dp(4)),
+                  SizedBox(height: l.dp(3)),
                   Text(
                     'Android media controls',
-                    style: settingsMutedStyle(context, 21),
+                    style: settingsMutedStyle(context, 16),
                   ),
                 ],
               ),
             ),
             SizedBox(width: l.dp(12)),
             if (widget.playback == null)
-              Text('Unavailable', style: settingsMutedStyle(context, 20))
+              Text('Unavailable', style: settingsMutedStyle(context, 16))
             else if (granted == null)
               SizedBox(
-                width: l.dp(24),
-                height: l.dp(24),
+                width: l.dp(20),
+                height: l.dp(20),
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
                   color: colors.accent,
@@ -399,29 +395,32 @@ class _PlaybackNotificationSectionState
               )
             else if (granted)
               Container(
-                height: l.dp(64),
-                padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+                height: l.dp(48),
+                padding: EdgeInsets.symmetric(horizontal: l.dp(14)),
                 decoration: BoxDecoration(
                   color: colors.accentSoft,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: colors.accent, width: l.dp(2)),
+                  border: Border.all(
+                    color: colors.accent.withValues(alpha: 0.35),
+                    width: l.dp(1.25),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     AppIcon(
                       'assets/icons/check.svg',
-                      size: l.dp(22),
+                      size: l.dp(18),
                       color: colors.accent,
                     ),
-                    SizedBox(width: l.dp(8)),
+                    SizedBox(width: l.dp(6)),
                     Text(
                       'Allowed',
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontSize: l.sp(21),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
+                        fontSize: l.sp(18),
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
                         color: colors.accent,
                       ),
                     ),
@@ -431,19 +430,19 @@ class _PlaybackNotificationSectionState
             else
               CockpitButton(
                 label: 'Allow',
-                height: l.dp(68),
-                fontSize: l.sp(23),
-                padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
+                height: l.dp(54),
+                fontSize: l.sp(20),
+                padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
                 onTap: () => unawaited(_request()),
               ),
           ],
         ),
-        SizedBox(height: l.dp(10)),
+        SizedBox(height: l.dp(8)),
         Text(
           granted == true
               ? 'Allowed. Android shows the media controls.'
               : 'Denying it only hides the notification, not playback.',
-          style: settingsMutedStyle(context, 20),
+          style: settingsMutedStyle(context, 16),
         ),
       ],
     );

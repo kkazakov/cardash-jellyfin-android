@@ -179,8 +179,7 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
       return SizedBox(
         key: const ValueKey('jellyfin-album-progress-card'),
         child: CockpitPanel(
-          padding: EdgeInsets.all(l.dp(24)),
-          radius: 30,
+          padding: EdgeInsets.all(l.dp(22)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -189,7 +188,7 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                   builder: (context, constraints) {
                     final side = math.min(
                       math.min(constraints.maxWidth, constraints.maxHeight),
-                      l.dp(276),
+                      l.dp(236),
                     );
                     return Center(
                       child: SizedBox(
@@ -200,10 +199,10 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                           seed: widget.album.id,
                           imageUrl: imageUrl,
                           headers: headers,
-                          radius: l.dp(28),
+                          radius: l.dp(18),
                           borderColor: colors.borderStrong,
-                          borderWidth: l.dp(2.5),
-                          iconSize: l.dp(64),
+                          borderWidth: l.dp(1.25),
+                          iconSize: l.dp(52),
                         ),
                       ),
                     );
@@ -222,11 +221,11 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontSize: l.sp(40),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
-                        height: 1.08,
-                        letterSpacing: l.sp(-0.8),
+                        fontSize: l.sp(28),
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
+                        height: 1.1,
+                        letterSpacing: l.sp(-0.4),
                         color: colors.ink,
                       ),
                     ),
@@ -236,9 +235,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                     trackLabel,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(21),
-                      fontWeight: FontWeight.w600,
-                      fontVariations: const [FontVariation('wght', 600)],
+                      fontSize: l.sp(16),
+                      fontWeight: FontWeight.w500,
+                      fontVariations: const [FontVariation('wght', 500)],
                       color: colors.inkMuted,
                     ),
                   ),
@@ -251,9 +250,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(24),
-                  fontWeight: FontWeight.w600,
-                  fontVariations: const [FontVariation('wght', 600)],
+                  fontSize: l.sp(19),
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
                   height: 1.2,
                   color: colors.inkMuted,
                 ),
@@ -269,9 +268,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontSize: l.sp(18),
-                          fontWeight: FontWeight.w600,
-                          fontVariations: const [FontVariation('wght', 600)],
+                          fontSize: l.sp(15),
+                          fontWeight: FontWeight.w500,
+                          fontVariations: const [FontVariation('wght', 500)],
                           color: colors.danger,
                         ),
                       ),
@@ -280,9 +279,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                     CockpitButton(
                       label: 'Retry',
                       variant: CockpitButtonVariant.raised,
-                      height: l.dp(52),
-                      fontSize: l.sp(20),
-                      padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+                      height: l.dp(44),
+                      fontSize: l.sp(17),
+                      padding: EdgeInsets.symmetric(horizontal: l.dp(14)),
                       onTap: () {
                         unawaited(playback.playAlbum(widget.album));
                       },
@@ -297,9 +296,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                     formatDuration(position),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(20),
-                      fontWeight: FontWeight.w700,
-                      fontVariations: const [FontVariation('wght', 700)],
+                      fontSize: l.sp(16),
+                      fontWeight: FontWeight.w600,
+                      fontVariations: const [FontVariation('wght', 600)],
                       color: colors.inkMuted,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -307,16 +306,16 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                   Expanded(
                     child: SliderTheme(
                       data: SliderTheme.of(context).copyWith(
-                        trackHeight: l.dp(13),
+                        trackHeight: l.dp(8),
                         activeTrackColor: colors.accent,
-                        inactiveTrackColor: colors.border,
+                        inactiveTrackColor: colors.borderStrong,
                         thumbColor: colors.accent,
                         overlayColor: colors.accent.withValues(alpha: 0.14),
                         thumbShape: RoundSliderThumbShape(
-                          enabledThumbRadius: l.dp(16),
+                          enabledThumbRadius: l.dp(11),
                         ),
                         overlayShape: RoundSliderOverlayShape(
-                          overlayRadius: l.dp(24),
+                          overlayRadius: l.dp(20),
                         ),
                       ),
                       child: Slider(
@@ -345,9 +344,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                     formatDuration(total),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(20),
-                      fontWeight: FontWeight.w700,
-                      fontVariations: const [FontVariation('wght', 700)],
+                      fontSize: l.sp(16),
+                      fontWeight: FontWeight.w600,
+                      fontVariations: const [FontVariation('wght', 600)],
                       color: colors.inkMuted,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -356,7 +355,7 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
               ),
               SizedBox(height: l.dp(8)),
               SizedBox(
-                height: l.dp(106),
+                height: l.dp(86),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -366,20 +365,20 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                         _AlbumTransportButton(
                           asset: 'assets/icons/skip-back.svg',
                           semanticLabel: 'Previous track',
-                          size: l.dp(78),
-                          iconSize: l.dp(32),
+                          size: l.dp(58),
+                          iconSize: l.dp(24),
                           enabled: active && playback.canGoPrevious,
                           onTap: () => unawaited(playback.previous()),
                         ),
-                        SizedBox(width: l.dp(16)),
+                        SizedBox(width: l.dp(14)),
                         _AlbumTransportButton(
                           asset: playing
                               ? 'assets/icons/pause.svg'
                               : 'assets/icons/play.svg',
                           semanticLabel: playing ? 'Pause music' : 'Play music',
                           primary: true,
-                          size: l.dp(106),
-                          iconSize: l.dp(44),
+                          size: l.dp(82),
+                          iconSize: l.dp(34),
                           enabled: canToggle,
                           onTap: () {
                             if (playback.loading) return;
@@ -390,12 +389,12 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                             }
                           },
                         ),
-                        SizedBox(width: l.dp(16)),
+                        SizedBox(width: l.dp(14)),
                         _AlbumTransportButton(
                           asset: 'assets/icons/skip-forward.svg',
                           semanticLabel: 'Next track',
-                          size: l.dp(78),
-                          iconSize: l.dp(32),
+                          size: l.dp(58),
+                          iconSize: l.dp(24),
                           enabled: active && playback.canGoNext,
                           onTap: () => unawaited(playback.next()),
                         ),
@@ -404,7 +403,7 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: _FavoriteButton(
-                        size: l.dp(76),
+                        size: l.dp(56),
                         isFavorite: _isFavorite,
                         busy: _favoriteBusy,
                         onTap: _toggleFavorite,
@@ -432,8 +431,7 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
         summary = '$count ${count == 1 ? 'track' : 'tracks'} · $minutes min';
       }
       return CockpitPanel(
-        padding: EdgeInsets.all(l.dp(20)),
-        radius: 30,
+        padding: EdgeInsets.all(l.dp(18)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -445,9 +443,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                   'Tracks',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(30),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontSize: l.sp(24),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.1,
                     color: colors.ink,
                   ),
@@ -458,9 +456,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                     summary,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(21),
-                      fontWeight: FontWeight.w600,
-                      fontVariations: const [FontVariation('wght', 600)],
+                      fontSize: l.sp(16),
+                      fontWeight: FontWeight.w500,
+                      fontVariations: const [FontVariation('wght', 500)],
                       color: colors.inkMuted,
                     ),
                   ),
@@ -483,20 +481,20 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                             'Could not load tracks.',
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontSize: l.sp(22),
-                              fontWeight: FontWeight.w600,
+                              fontSize: l.sp(18),
+                              fontWeight: FontWeight.w500,
                               fontVariations: const [
-                                FontVariation('wght', 600),
+                                FontVariation('wght', 500),
                               ],
                               color: colors.inkMuted,
                             ),
                           ),
-                          SizedBox(height: l.dp(12)),
+                          SizedBox(height: l.dp(10)),
                           CockpitButton(
                             label: 'Retry',
                             variant: CockpitButtonVariant.raised,
-                            height: l.dp(64),
-                            fontSize: l.sp(23),
+                            height: l.dp(48),
+                            fontSize: l.sp(18),
                             onTap: _reloadTracks,
                           ),
                         ],
@@ -510,9 +508,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                         'No tracks in this album.',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontSize: l.sp(22),
-                          fontWeight: FontWeight.w600,
-                          fontVariations: const [FontVariation('wght', 600)],
+                          fontSize: l.sp(18),
+                          fontWeight: FontWeight.w500,
+                          fontVariations: const [FontVariation('wght', 500)],
                           color: colors.inkMuted,
                         ),
                       ),
@@ -524,9 +522,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                       padding: EdgeInsets.zero,
                       itemCount: tracks.length,
                       separatorBuilder: (_, _) => Divider(
-                        color: colors.border.withValues(alpha: 0.7),
-                        height: l.dp(2),
-                        thickness: l.dp(1.5),
+                        color: colors.border,
+                        height: l.dp(1),
+                        thickness: l.dp(1),
                       ),
                       itemBuilder: (context, index) {
                         final track = tracks[index];
@@ -554,7 +552,7 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(width: l.dp(520), child: playerPanel()),
-          SizedBox(width: l.dp(16)),
+          SizedBox(width: l.gap),
           Expanded(child: trackListPanel()),
         ],
       ),
@@ -604,7 +602,7 @@ class _FavoriteButton extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(
             color: isFavorite ? colors.accent : colors.borderStrong,
-            width: l.dp(2.5),
+            width: l.dp(1.25),
           ),
         ),
         alignment: Alignment.center,
@@ -652,7 +650,6 @@ class _AlbumTransportButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Opacity(
       opacity: enabled ? 1 : 0.4,
       child: Pressable(
@@ -662,21 +659,35 @@ class _AlbumTransportButton extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            color: primary ? colors.accent : colors.surfaceStrong,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: primary ? colors.accent : colors.borderStrong,
-              width: l.dp(2),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: colors.shadow.withValues(alpha: isDark ? 0.3 : 0.08),
-                blurRadius: l.dp(12),
-                offset: Offset(0, l.dp(4)),
-              ),
-            ],
-          ),
+          decoration: primary
+              ? BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color.alphaBlend(
+                        Colors.white.withValues(
+                          alpha: colors.isDark ? 0.12 : 0.1,
+                        ),
+                        colors.accent,
+                      ),
+                      colors.accent,
+                    ],
+                  ),
+                  border: Border.all(color: colors.accent, width: l.dp(1.25)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colors.accent.withValues(
+                        alpha: colors.isDark ? 0.2 : 0.16,
+                      ),
+                      blurRadius: l.dp(14),
+                      spreadRadius: -2,
+                      offset: Offset(0, l.dp(3)),
+                    ),
+                  ],
+                )
+              : colors.raisedSurface(radius: size / 2, borderWidth: l.dp(1.25)),
           alignment: Alignment.center,
           child: AppIcon(
             asset,
@@ -705,11 +716,11 @@ class _AlbumVolumeControls extends StatelessWidget {
         _AlbumVolumeStep(
           iconAsset: 'assets/icons/minus.svg',
           semanticLabel: 'Volume down',
-          width: l.dp(70),
-          height: l.dp(68),
+          width: l.dp(54),
+          height: l.dp(52),
           onTap: enabled ? () => unawaited(system.adjustVolume(-1)) : null,
         ),
-        SizedBox(width: l.dp(10)),
+        SizedBox(width: l.dp(8)),
         Expanded(
           child: Opacity(
             opacity: enabled ? 1 : 0.4,
@@ -718,13 +729,13 @@ class _AlbumVolumeControls extends StatelessWidget {
               semanticLabel: muted ? 'Unmute' : 'Mute',
               pressedScale: 0.97,
               child: Container(
-                height: l.dp(68),
+                height: l.dp(52),
                 decoration: BoxDecoration(
-                  color: muted ? colors.accentSoft : colors.surfaceStrong,
-                  borderRadius: BorderRadius.circular(l.dp(22)),
+                  color: muted ? colors.accentSoft : colors.surfaceLayer,
+                  borderRadius: BorderRadius.circular(l.dp(14)),
                   border: Border.all(
-                    color: muted ? colors.accent : colors.borderStrong,
-                    width: l.dp(2),
+                    color: muted ? colors.accent : colors.border,
+                    width: l.dp(1.25),
                   ),
                 ),
                 alignment: Alignment.center,
@@ -735,17 +746,17 @@ class _AlbumVolumeControls extends StatelessWidget {
                       muted
                           ? 'assets/icons/volume-x.svg'
                           : 'assets/icons/volume-2.svg',
-                      size: l.dp(28),
+                      size: l.dp(22),
                       color: muted ? colors.accent : colors.inkMuted,
                     ),
-                    SizedBox(width: l.dp(10)),
+                    SizedBox(width: l.dp(8)),
                     Text(
                       muted ? 'Unmute' : 'Mute',
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontSize: l.sp(24),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
+                        fontSize: l.sp(18),
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
                         color: colors.ink,
                       ),
                     ),
@@ -755,12 +766,12 @@ class _AlbumVolumeControls extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(width: l.dp(10)),
+        SizedBox(width: l.dp(8)),
         _AlbumVolumeStep(
           iconAsset: 'assets/icons/plus.svg',
           semanticLabel: 'Volume up',
-          width: l.dp(70),
-          height: l.dp(68),
+          width: l.dp(54),
+          height: l.dp(52),
           onTap: enabled ? () => unawaited(system.adjustVolume(1)) : null,
         ),
       ],
@@ -796,15 +807,14 @@ class _AlbumVolumeStep extends StatelessWidget {
         child: Container(
           width: width,
           height: height,
-          decoration: BoxDecoration(
-            color: colors.surfaceStrong,
-            borderRadius: BorderRadius.circular(l.dp(20)),
-            border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+          decoration: colors.raisedSurface(
+            radius: l.dp(14),
+            borderWidth: l.dp(1.25),
           ),
           alignment: Alignment.center,
           child: AppIcon(
             iconAsset,
-            size: l.dp(28),
+            size: l.dp(22),
             color: onTap == null ? colors.inkDim : colors.ink,
           ),
         ),
@@ -835,37 +845,37 @@ class _TrackRow extends StatelessWidget {
       semanticLabel: 'Play ${track.name}',
       pressedScale: 0.985,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: l.dp(96)),
+        constraints: BoxConstraints(minHeight: l.dp(78)),
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: l.dp(16),
-            vertical: l.dp(10),
+            horizontal: l.dp(12),
+            vertical: l.dp(8),
           ),
           decoration: BoxDecoration(
             color: isCurrent ? colors.accentSoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(l.dp(19)),
+            borderRadius: BorderRadius.circular(l.dp(14)),
             border: Border.all(
               color: isCurrent ? colors.accent : Colors.transparent,
-              width: l.dp(2.5),
+              width: l.dp(1.25),
             ),
           ),
           child: Row(
             children: [
               SizedBox(
-                width: l.dp(44),
+                width: l.dp(38),
                 child: Text(
                   track.displayIndex,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(22),
-                    fontWeight: FontWeight.w700,
-                    fontVariations: const [FontVariation('wght', 700)],
+                    fontSize: l.sp(18),
+                    fontWeight: FontWeight.w600,
+                    fontVariations: const [FontVariation('wght', 600)],
                     color: isCurrent ? colors.accent : colors.inkDim,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
-              SizedBox(width: l.dp(8)),
+              SizedBox(width: l.dp(6)),
               Expanded(
                 child: Text(
                   track.name,
@@ -873,10 +883,10 @@ class _TrackRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(28),
-                    fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
+                    fontSize: l.sp(21),
+                    fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
                     fontVariations: [
-                      FontVariation('wght', isCurrent ? 800 : 600),
+                      FontVariation('wght', isCurrent ? 700 : 500),
                     ],
                     height: 1.15,
                     color: isCurrent ? colors.accent : colors.ink,
@@ -884,23 +894,23 @@ class _TrackRow extends StatelessWidget {
                 ),
               ),
               if (isCurrent) ...[
-                SizedBox(width: l.dp(10)),
+                SizedBox(width: l.dp(8)),
                 isPlaying
-                    ? MiniEqualizer(size: l.dp(20), color: colors.accent)
+                    ? MiniEqualizer(size: l.dp(18), color: colors.accent)
                     : AppIcon(
                         'assets/icons/play.svg',
-                        size: l.dp(18),
+                        size: l.dp(16),
                         color: colors.accent,
                       ),
               ],
-              SizedBox(width: l.dp(12)),
+              SizedBox(width: l.dp(10)),
               Text(
                 formatDuration(track.duration),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(22),
-                  fontWeight: FontWeight.w700,
-                  fontVariations: const [FontVariation('wght', 700)],
+                  fontSize: l.sp(18),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
                   color: isCurrent ? colors.accent : colors.inkMuted,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),

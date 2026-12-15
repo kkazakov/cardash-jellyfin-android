@@ -122,7 +122,7 @@ void main() {
     expect(find.bySemanticsLabel('Volume up'), findsOneWidget);
     expect(find.bySemanticsLabel('Remove from favorites'), findsOneWidget);
     expect(find.bySemanticsLabel('Back'), findsOneWidget);
-    expect(find.bySemanticsLabel('Home'), findsOneWidget);
+    expect(find.bySemanticsLabel('Home'), findsNothing);
     expect(find.byKey(const ValueKey('status-ribbon')), findsOneWidget);
 
     final playerRect = tester.getRect(

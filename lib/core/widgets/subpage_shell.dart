@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/layout_scale.dart';
-import 'navigation_spine.dart';
 import 'subpage_header.dart';
 
-/// Standard subpage frame: navigation spine, header with status ribbon, body.
+/// Standard subpage frame: header with Back/title/status ribbon, then body
+/// using the full available width.
 class SubpageShell extends StatelessWidget {
   const SubpageShell({
     super.key,
@@ -40,31 +40,19 @@ class SubpageShell extends StatelessWidget {
               horizontal: l.outerHorizontal,
               vertical: l.outerVertical,
             ),
-            child: Row(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                NavigationSpine(
+                SubpageHeader(
+                  title: title,
+                  subtitle: subtitle,
+                  center: center,
+                  titleSize: titleSize,
                   backLabel: backLabel,
                   onBack: onBack ?? () => Navigator.of(context).maybePop(),
-                  onHome: () =>
-                      Navigator.of(context).popUntil((route) => route.isFirst),
                 ),
-                SizedBox(width: l.gap),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SubpageHeader(
-                        title: title,
-                        subtitle: subtitle,
-                        center: center,
-                        titleSize: titleSize,
-                      ),
-                      SizedBox(height: l.gap),
-                      Expanded(child: body),
-                    ],
-                  ),
-                ),
+                SizedBox(height: l.gap),
+                Expanded(child: body),
               ],
             ),
           ),

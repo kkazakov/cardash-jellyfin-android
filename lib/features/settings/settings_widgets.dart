@@ -6,7 +6,7 @@ import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/cockpit_panel.dart';
 import '../../core/widgets/pressable.dart';
 
-/// Icon chip used inside settings rows and cards.
+/// Icon plate used inside settings rows and cards.
 class SettingsIconChip extends StatelessWidget {
   const SettingsIconChip({
     super.key,
@@ -25,24 +25,24 @@ class SettingsIconChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final chip = size ?? l.dp(56);
-    final icon = iconSize ?? l.dp(30);
+    final chip = size ?? l.dp(48);
+    final icon = iconSize ?? l.dp(25);
     return Container(
       width: chip,
       height: chip,
       decoration: BoxDecoration(
         color: accent ? colors.accentSoft : colors.surfaceLayer,
-        borderRadius: BorderRadius.circular(chip * 0.28),
+        borderRadius: BorderRadius.circular(chip * 0.24),
         border: Border.all(
-          color: accent ? colors.accent.withValues(alpha: 0.35) : colors.border,
-          width: l.dp(1.5),
+          color: accent ? colors.accent.withValues(alpha: 0.18) : colors.border,
+          width: l.dp(1.25),
         ),
       ),
       alignment: Alignment.center,
       child: AppIcon(
         iconAsset,
         size: icon,
-        color: accent ? colors.accent : colors.ink,
+        color: accent ? colors.accent : colors.inkMuted,
       ),
     );
   }
@@ -55,7 +55,7 @@ class SettingsDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    return Divider(height: l.dp(2), thickness: l.dp(2), color: colors.border);
+    return Divider(height: l.dp(1), thickness: l.dp(1), color: colors.border);
   }
 }
 
@@ -66,8 +66,8 @@ class SettingsDividerSpacer extends StatelessWidget {
   Widget build(BuildContext context) => const SettingsDivider();
 }
 
-/// Standard large settings row with leading icon, title, short helper line and
-/// trailing control. Minimum height is 96 dp at 1280×800.
+/// Standard settings row with leading icon, title, short helper line and
+/// trailing control.
 class SettingsRow extends StatelessWidget {
   const SettingsRow({
     super.key,
@@ -89,14 +89,14 @@ class SettingsRow extends StatelessWidget {
     final colors = context.colors;
     final l = context.layout;
     final content = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: l.dp(96)),
+      constraints: BoxConstraints(minHeight: l.dp(84)),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: l.dp(14)),
+        padding: EdgeInsets.symmetric(vertical: l.dp(11)),
         child: Row(
           children: [
             if (iconAsset != null) ...[
               SettingsIconChip(iconAsset: iconAsset!, accent: false),
-              SizedBox(width: l.dp(16)),
+              SizedBox(width: l.dp(14)),
             ],
             Expanded(
               child: Column(
@@ -107,10 +107,11 @@ class SettingsRow extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(29),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
+                      fontSize: l.sp(25),
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
                       height: 1.12,
+                      letterSpacing: l.sp(-0.2),
                       color: colors.ink,
                     ),
                   ),
@@ -122,9 +123,9 @@ class SettingsRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontSize: l.sp(21),
-                        fontWeight: FontWeight.w600,
-                        fontVariations: const [FontVariation('wght', 600)],
+                        fontSize: l.sp(18),
+                        fontWeight: FontWeight.w500,
+                        fontVariations: const [FontVariation('wght', 500)],
                         height: 1.2,
                         color: colors.inkMuted,
                       ),
@@ -133,7 +134,7 @@ class SettingsRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[SizedBox(width: l.dp(14)), trailing!],
+            if (trailing != null) ...[SizedBox(width: l.dp(12)), trailing!],
           ],
         ),
       ),
@@ -143,7 +144,8 @@ class SettingsRow extends StatelessWidget {
   }
 }
 
-/// Giant tappable category tile on the Settings Hub.
+/// Large tappable category tile on the Settings Hub. The oversized tonal glyph
+/// acts as a quiet watermark in the corner without competing with the copy.
 class SettingsHubTile extends StatelessWidget {
   const SettingsHubTile({
     super.key,
@@ -167,117 +169,146 @@ class SettingsHubTile extends StatelessWidget {
     final colors = context.colors;
     final l = context.layout;
     return CockpitPanel(
+      raised: true,
       onTap: onTap,
       semanticLabel: '$title. $subtitle',
-      padding: EdgeInsets.all(l.dp(24)),
-      radius: 30,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: EdgeInsets.all(l.dp(22)),
+      radius: 20,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Row(
-            children: [
-              Container(
-                width: l.dp(92),
-                height: l.dp(92),
-                decoration: BoxDecoration(
-                  color: colors.surfaceLayer,
-                  borderRadius: BorderRadius.circular(l.dp(26)),
-                  border: Border.all(color: colors.border),
-                ),
-                alignment: Alignment.center,
-                child: AppIcon(iconAsset, size: l.dp(48), color: colors.accent),
-              ),
-              const Spacer(),
-              Container(
-                width: l.dp(58),
-                height: l.dp(58),
-                decoration: BoxDecoration(
-                  color: colors.surfaceStrong,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: colors.borderStrong,
-                    width: l.dp(2),
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: AppIcon(
-                  'assets/icons/chevron-right.svg',
-                  size: l.dp(26),
-                  color: colors.inkMuted,
+          Positioned(
+            right: l.dp(4),
+            bottom: l.dp(4),
+            child: IgnorePointer(
+              child: AppIcon(
+                iconAsset,
+                size: l.dp(116),
+                color: colors.accent.withValues(
+                  alpha: colors.isDark ? 0.055 : 0.065,
                 ),
               ),
-            ],
-          ),
-          const Spacer(),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: l.sp(36),
-              fontWeight: FontWeight.w800,
-              fontVariations: const [FontVariation('wght', 800)],
-              height: 1.08,
-              letterSpacing: l.sp(-0.6),
-              color: colors.ink,
             ),
           ),
-          SizedBox(height: l.dp(6)),
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (dotColor != null) ...[
-                Container(
-                  width: l.dp(12),
-                  height: l.dp(12),
-                  decoration: BoxDecoration(
-                    color: dotColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                SizedBox(width: l.dp(9)),
-              ],
-              Flexible(
-                child: Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: l.sp(22),
-                    fontWeight: FontWeight.w600,
-                    fontVariations: const [FontVariation('wght', 600)],
-                    height: 1.2,
-                    color: colors.inkMuted,
-                  ),
-                ),
-              ),
-              if (badge != null) ...[
-                SizedBox(width: l.dp(10)),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: l.dp(12),
-                    vertical: l.dp(4),
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.warning.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: colors.warning, width: l.dp(1.5)),
-                  ),
-                  child: Text(
-                    badge!,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: l.sp(17),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
-                      height: 1.1,
-                      color: colors.warning,
+              Row(
+                children: [
+                  Container(
+                    width: l.dp(64),
+                    height: l.dp(64),
+                    decoration: BoxDecoration(
+                      color: colors.accentSoft,
+                      borderRadius: BorderRadius.circular(l.dp(16)),
+                      border: Border.all(
+                        color: colors.accent.withValues(alpha: 0.18),
+                        width: l.dp(1.25),
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: AppIcon(
+                      iconAsset,
+                      size: l.dp(34),
+                      color: colors.accent,
                     ),
                   ),
+                  const Spacer(),
+                  Container(
+                    width: l.dp(36),
+                    height: l.dp(36),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceLayer,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: colors.border,
+                        width: l.dp(1.25),
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: AppIcon(
+                      'assets/icons/chevron-right.svg',
+                      size: l.dp(18),
+                      color: colors.inkMuted,
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(32),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  height: 1.08,
+                  letterSpacing: l.sp(-0.6),
+                  color: colors.ink,
                 ),
-              ],
+              ),
+              SizedBox(height: l.dp(5)),
+              Row(
+                children: [
+                  if (dotColor != null) ...[
+                    Container(
+                      width: l.dp(9),
+                      height: l.dp(9),
+                      decoration: BoxDecoration(
+                        color: dotColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    SizedBox(width: l.dp(8)),
+                  ],
+                  Flexible(
+                    child: Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: l.sp(19),
+                        fontWeight: FontWeight.w500,
+                        fontVariations: const [FontVariation('wght', 500)],
+                        height: 1.25,
+                        color: colors.inkMuted,
+                      ),
+                    ),
+                  ),
+                  if (badge != null) ...[
+                    SizedBox(width: l.dp(8)),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: l.dp(9),
+                        vertical: l.dp(3),
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.warning.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(l.dp(8)),
+                        border: Border.all(
+                          color: colors.warning.withValues(alpha: 0.35),
+                          width: l.dp(1),
+                        ),
+                      ),
+                      child: Text(
+                        badge!,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: l.sp(16),
+                          fontWeight: FontWeight.w700,
+                          fontVariations: const [FontVariation('wght', 700)],
+                          height: 1.1,
+                          color: colors.warning,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ],
@@ -286,15 +317,16 @@ class SettingsHubTile extends StatelessWidget {
   }
 }
 
-/// Shared large title/helper text style used inside settings panels.
+/// Shared panel heading style used inside settings screens.
 TextStyle settingsTitleStyle(BuildContext context, double size) {
   final l = context.layout;
   return TextStyle(
     fontFamily: 'Manrope',
     fontSize: l.sp(size),
-    fontWeight: FontWeight.w800,
-    fontVariations: const [FontVariation('wght', 800)],
+    fontWeight: FontWeight.w700,
+    fontVariations: const [FontVariation('wght', 700)],
     height: 1.1,
+    letterSpacing: l.sp(-0.2),
     color: context.colors.ink,
   );
 }
@@ -308,8 +340,8 @@ TextStyle settingsMutedStyle(
   return TextStyle(
     fontFamily: 'Manrope',
     fontSize: l.sp(size),
-    fontWeight: FontWeight.w600,
-    fontVariations: const [FontVariation('wght', 600)],
+    fontWeight: FontWeight.w500,
+    fontVariations: const [FontVariation('wght', 500)],
     height: 1.25,
     color: color ?? context.colors.inkMuted,
   );

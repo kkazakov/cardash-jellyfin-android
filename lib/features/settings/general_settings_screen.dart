@@ -20,7 +20,6 @@ class GeneralSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final l = context.layout;
     final theme = context.watch<ThemeController>();
     final display = context.watch<DisplayController>();
@@ -34,7 +33,7 @@ class GeneralSettingsScreen extends StatelessWidget {
           Expanded(
             flex: 574,
             child: CockpitPanel(
-              padding: EdgeInsets.all(l.dp(24)),
+              padding: EdgeInsets.all(l.dp(22)),
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,7 +42,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text('Theme', style: settingsTitleStyle(context, 30)),
+                        Text('Theme', style: _titleStyle(context, 24)),
                         const Spacer(),
                         Text(
                           theme.preference == ThemePreference.automatic
@@ -51,15 +50,11 @@ class GeneralSettingsScreen extends StatelessWidget {
                               : (theme.preference == ThemePreference.dark
                                     ? 'Dark'
                                     : 'Light'),
-                          style: settingsMutedStyle(
-                            context,
-                            21,
-                            color: colors.accent,
-                          ),
+                          style: _valueStyle(context),
                         ),
                       ],
                     ),
-                    SizedBox(height: l.dp(14)),
+                    SizedBox(height: l.dp(12)),
                     Row(
                       children: [
                         Expanded(
@@ -71,7 +66,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                                 theme.setPreference(ThemePreference.light),
                           ),
                         ),
-                        SizedBox(width: l.dp(12)),
+                        SizedBox(width: l.dp(10)),
                         Expanded(
                           child: _ThemeChoiceCard(
                             label: 'Dark',
@@ -81,7 +76,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                                 theme.setPreference(ThemePreference.dark),
                           ),
                         ),
-                        SizedBox(width: l.dp(12)),
+                        SizedBox(width: l.dp(10)),
                         Expanded(
                           child: _ThemeChoiceCard(
                             label: 'Auto',
@@ -95,7 +90,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                       ],
                     ),
                     if (theme.preference == ThemePreference.automatic) ...[
-                      SizedBox(height: l.dp(12)),
+                      SizedBox(height: l.dp(10)),
                       Row(
                         children: [
                           Expanded(
@@ -110,7 +105,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                                   _pickTime(context, theme, start: true),
                             ),
                           ),
-                          SizedBox(width: l.dp(12)),
+                          SizedBox(width: l.dp(10)),
                           Expanded(
                             child: _SchedulePill(
                               label: 'Light',
@@ -126,27 +121,17 @@ class GeneralSettingsScreen extends StatelessWidget {
                         ],
                       ),
                     ],
-                    SizedBox(height: l.dp(18)),
-                    Divider(color: colors.border, thickness: l.dp(2)),
-                    SizedBox(height: l.dp(18)),
+                    SizedBox(height: l.dp(16)),
+                    const SettingsDivider(),
+                    SizedBox(height: l.dp(16)),
                     Row(
                       children: [
-                        Text(
-                          'Accent color',
-                          style: settingsTitleStyle(context, 30),
-                        ),
+                        Text('Accent color', style: _titleStyle(context, 24)),
                         const Spacer(),
-                        Text(
-                          theme.accent.label,
-                          style: settingsMutedStyle(
-                            context,
-                            21,
-                            color: colors.accent,
-                          ),
-                        ),
+                        Text(theme.accent.label, style: _valueStyle(context)),
                       ],
                     ),
-                    SizedBox(height: l.dp(14)),
+                    SizedBox(height: l.dp(12)),
                     _AccentSelector(
                       selected: theme.accent,
                       onSelected: theme.setAccent,
@@ -156,13 +141,13 @@ class GeneralSettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: l.dp(16)),
+          SizedBox(width: l.gap),
           Expanded(
             flex: 540,
             child: CockpitPanel(
               padding: EdgeInsets.symmetric(
-                horizontal: l.dp(24),
-                vertical: l.dp(8),
+                horizontal: l.dp(22),
+                vertical: l.dp(6),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -204,6 +189,30 @@ class GeneralSettingsScreen extends StatelessWidget {
     );
   }
 
+  TextStyle _titleStyle(BuildContext context, double size) {
+    final l = context.layout;
+    return TextStyle(
+      fontFamily: 'Manrope',
+      fontSize: l.sp(size),
+      fontWeight: FontWeight.w700,
+      fontVariations: const [FontVariation('wght', 700)],
+      height: 1.1,
+      letterSpacing: l.sp(-0.2),
+      color: context.colors.ink,
+    );
+  }
+
+  TextStyle _valueStyle(BuildContext context) {
+    final l = context.layout;
+    return TextStyle(
+      fontFamily: 'Manrope',
+      fontSize: l.sp(18),
+      fontWeight: FontWeight.w600,
+      fontVariations: const [FontVariation('wght', 600)],
+      color: context.colors.accent,
+    );
+  }
+
   Future<void> _pickTime(
     BuildContext context,
     ThemeController controller, {
@@ -222,15 +231,17 @@ class GeneralSettingsScreen extends StatelessWidget {
           data: theme.copyWith(
             textTheme: theme.textTheme.copyWith(
               headlineMedium: theme.textTheme.headlineMedium?.copyWith(
-                fontSize: 32,
+                fontSize: 32 * LayoutScale.textScale,
               ),
-              titleLarge: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
+              titleLarge: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 22 * LayoutScale.textScale,
+              ),
             ),
             timePickerTheme: TimePickerThemeData(
               backgroundColor: theme.colorScheme.surface,
               dialBackgroundColor: theme.colorScheme.surfaceContainerHighest,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(22),
               ),
             ),
           ),
@@ -273,13 +284,13 @@ class _ThemeChoiceCard extends StatelessWidget {
       semanticLabel: 'Theme ${label.toLowerCase()}',
       pressedScale: 0.97,
       child: Container(
-        height: l.dp(128),
+        height: l.dp(104),
         decoration: BoxDecoration(
-          color: selected ? colors.accentSoft : colors.surfaceStrong,
-          borderRadius: BorderRadius.circular(l.dp(24)),
+          color: selected ? colors.accentSoft : colors.surfaceLayer,
+          borderRadius: BorderRadius.circular(l.dp(16)),
           border: Border.all(
             color: selected ? colors.accent : colors.border,
-            width: l.dp(selected ? 2.5 : 2),
+            width: l.dp(selected ? 1.5 : 1.25),
           ),
         ),
         alignment: Alignment.center,
@@ -290,18 +301,18 @@ class _ThemeChoiceCard extends StatelessWidget {
             children: [
               AppIcon(
                 iconAsset,
-                size: l.dp(32),
-                color: selected ? colors.accent : colors.ink,
+                size: l.dp(26),
+                color: selected ? colors.accent : colors.inkMuted,
               ),
-              SizedBox(height: l.dp(10)),
+              SizedBox(height: l.dp(8)),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(25),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
-                  color: colors.ink,
+                  fontSize: l.sp(21),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  color: selected ? colors.ink : colors.inkMuted,
                 ),
               ),
             ],
@@ -334,38 +345,38 @@ class _SchedulePill extends StatelessWidget {
       semanticLabel: '$label from $time',
       pressedScale: 0.97,
       child: Container(
-        height: l.dp(74),
-        padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+        height: l.dp(60),
+        padding: EdgeInsets.symmetric(horizontal: l.dp(16)),
         decoration: BoxDecoration(
-          color: colors.surfaceStrong,
-          borderRadius: BorderRadius.circular(l.dp(22)),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+          color: colors.surfaceLayer,
+          borderRadius: BorderRadius.circular(l.dp(14)),
+          border: Border.all(color: colors.border, width: l.dp(1.25)),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppIcon(iconAsset, size: l.dp(26), color: colors.inkMuted),
-              SizedBox(width: l.dp(10)),
+              AppIcon(iconAsset, size: l.dp(20), color: colors.inkMuted),
+              SizedBox(width: l.dp(8)),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(21),
-                  fontWeight: FontWeight.w600,
-                  fontVariations: const [FontVariation('wght', 600)],
+                  fontSize: l.sp(17),
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
                   color: colors.inkMuted,
                 ),
               ),
-              SizedBox(width: l.dp(12)),
+              SizedBox(width: l.dp(10)),
               Text(
                 time,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(25),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontSize: l.sp(20),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   color: colors.ink,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -390,55 +401,68 @@ class _AccentSelector extends StatelessWidget {
     final l = context.layout;
     final brightness = Theme.of(context).brightness;
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         for (final choice in AccentChoice.values)
-          Semantics(
-            button: true,
-            selected: choice == selected,
-            label: '${choice.label} accent',
-            child: Pressable(
-              onTap: () => onSelected(choice),
-              pressedScale: 0.94,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: l.dp(66),
-                    height: l.dp(66),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: choice.accentFor(brightness),
-                      border: Border.all(
-                        color: choice == selected ? colors.ink : colors.border,
-                        width: l.dp(choice == selected ? 3.5 : 2),
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: choice == selected,
+              label: '${choice.label} accent',
+              child: Pressable(
+                onTap: () => onSelected(choice),
+                pressedScale: 0.94,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: l.dp(52),
+                      height: l.dp(52),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: choice.accentFor(brightness),
+                        border: Border.all(
+                          color: choice == selected
+                              ? colors.ink
+                              : colors.border,
+                          width: l.dp(choice == selected ? 2.25 : 1.25),
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: choice == selected
+                          ? Icon(
+                              Icons.check_rounded,
+                              size: l.dp(26),
+                              color: choice.inkFor(brightness),
+                            )
+                          : null,
+                    ),
+                    SizedBox(height: l.dp(5)),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        choice.label,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: l.sp(17),
+                          fontWeight: choice == selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          fontVariations: [
+                            FontVariation(
+                              'wght',
+                              choice == selected ? 700 : 500,
+                            ),
+                          ],
+                          color: choice == selected
+                              ? colors.ink
+                              : colors.inkMuted,
+                        ),
                       ),
                     ),
-                    alignment: Alignment.center,
-                    child: choice == selected
-                        ? AppIcon(
-                            'assets/icons/check.svg',
-                            size: l.dp(32),
-                            color: choice.inkFor(brightness),
-                          )
-                        : null,
-                  ),
-                  SizedBox(height: l.dp(6)),
-                  Text(
-                    choice.label,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: l.sp(19),
-                      fontWeight: choice == selected
-                          ? FontWeight.w800
-                          : FontWeight.w600,
-                      fontVariations: [
-                        FontVariation('wght', choice == selected ? 800 : 600),
-                      ],
-                      color: choice == selected ? colors.ink : colors.inkMuted,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -465,37 +489,13 @@ class _GeneralToggleRow extends StatelessWidget {
     final colors = context.colors;
     final l = context.layout;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: l.dp(20)),
+      padding: EdgeInsets.symmetric(vertical: l.dp(14)),
       child: Row(
         children: [
-          Container(
-            width: l.dp(56),
-            height: l.dp(56),
-            decoration: BoxDecoration(
-              color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
-              border: Border.all(color: colors.border),
-            ),
-            alignment: Alignment.center,
-            child: AppIcon(iconAsset, size: l.dp(28), color: colors.inkMuted),
-          ),
-          SizedBox(width: l.dp(16)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: settingsTitleStyle(context, 29)),
-                SizedBox(height: l.dp(3)),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: settingsMutedStyle(context, 21),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: l.dp(12)),
+          SettingsIconChip(iconAsset: iconAsset, accent: false),
+          SizedBox(width: l.dp(14)),
+          Expanded(child: _rowText(context, title, subtitle, colors)),
+          SizedBox(width: l.dp(10)),
           child,
         ],
       ),
@@ -519,38 +519,53 @@ class _GeneralInfoRow extends StatelessWidget {
     final colors = context.colors;
     final l = context.layout;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: l.dp(20)),
+      padding: EdgeInsets.symmetric(vertical: l.dp(14)),
       child: Row(
         children: [
-          Container(
-            width: l.dp(56),
-            height: l.dp(56),
-            decoration: BoxDecoration(
-              color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
-              border: Border.all(color: colors.border),
-            ),
-            alignment: Alignment.center,
-            child: AppIcon(iconAsset, size: l.dp(28), color: colors.inkMuted),
-          ),
-          SizedBox(width: l.dp(16)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: settingsTitleStyle(context, 29)),
-                SizedBox(height: l.dp(3)),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: settingsMutedStyle(context, 21),
-                ),
-              ],
-            ),
-          ),
+          SettingsIconChip(iconAsset: iconAsset, accent: false),
+          SizedBox(width: l.dp(14)),
+          Expanded(child: _rowText(context, title, subtitle, colors)),
         ],
       ),
     );
   }
+}
+
+Widget _rowText(
+  BuildContext context,
+  String title,
+  String subtitle,
+  AppColors colors,
+) {
+  final l = context.layout;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        title,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: l.sp(24),
+          fontWeight: FontWeight.w700,
+          fontVariations: const [FontVariation('wght', 700)],
+          height: 1.12,
+          letterSpacing: l.sp(-0.2),
+          color: colors.ink,
+        ),
+      ),
+      SizedBox(height: l.dp(3)),
+      Text(
+        subtitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: l.sp(16),
+          fontWeight: FontWeight.w500,
+          fontVariations: const [FontVariation('wght', 500)],
+          color: colors.inkMuted,
+        ),
+      ),
+    ],
+  );
 }

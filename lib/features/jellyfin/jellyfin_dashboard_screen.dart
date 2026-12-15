@@ -239,8 +239,8 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
         final item = AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOutCubic,
-          height: l.dp(62),
-          padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
+          height: l.dp(52),
+          padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
           decoration: BoxDecoration(
             color: isSelected && enabled ? colors.accent : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
@@ -258,10 +258,10 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
                   label,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(26),
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
+                    fontSize: l.sp(21),
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     fontVariations: [
-                      FontVariation('wght', isSelected ? 800 : 700),
+                      FontVariation('wght', isSelected ? 700 : 500),
                     ],
                     height: 1.1,
                     color: fg,
@@ -286,7 +286,7 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
       }
 
       return SizedBox(
-        height: l.dp(72),
+        height: l.dp(62),
         child: Row(
           children: [
             Expanded(
@@ -296,13 +296,13 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Container(
-                    padding: EdgeInsets.all(l.dp(5)),
+                    padding: EdgeInsets.all(l.dp(4)),
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
                         color: colors.borderStrong,
-                        width: l.dp(2),
+                        width: l.dp(1.25),
                       ),
                     ),
                     child: Row(
@@ -317,24 +317,24 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
                         ),
                         SizedBox(width: l.dp(4)),
                         Container(
-                          height: l.dp(62),
-                          padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
+                          height: l.dp(52),
+                          padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
-                              color: colors.borderStrong.withValues(alpha: 0.5),
-                              width: l.dp(1.5),
+                              color: colors.borderStrong.withValues(alpha: 0.4),
+                              width: l.dp(1.25),
                             ),
                           ),
                           child: Text(
                             'Artists',
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontSize: l.sp(26),
-                              fontWeight: FontWeight.w700,
+                              fontSize: l.sp(21),
+                              fontWeight: FontWeight.w500,
                               fontVariations: const [
-                                FontVariation('wght', 700),
+                                FontVariation('wght', 500),
                               ],
                               color: colors.inkDim,
                             ),
@@ -351,10 +351,10 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
               label: dashboard.randomLoading ? 'Shuffling…' : 'Shuffle',
               iconAsset: 'assets/icons/refresh-cw.svg',
               variant: CockpitButtonVariant.raised,
-              height: l.dp(72),
-              fontSize: l.sp(24),
-              iconSize: l.dp(24),
-              padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
+              height: l.dp(54),
+              fontSize: l.sp(20),
+              iconSize: l.dp(20),
+              padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
               semanticLabel: 'Shuffle random albums',
               enabled:
                   dashboard.hasGenres &&
@@ -399,7 +399,7 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
                           library: library,
                         ),
                       ),
-                      SizedBox(width: l.dp(16)),
+                      SizedBox(width: l.gap),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -481,14 +481,14 @@ class _DashboardHeader extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: l.sp(46),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.04,
-                    letterSpacing: l.sp(-1.2),
+                    letterSpacing: l.sp(-1.1),
                     color: colors.ink,
                   ),
                 ),
-                SizedBox(width: l.dp(14)),
+                SizedBox(width: l.dp(12)),
                 Flexible(
                   child: Text(
                     name == null || name.isEmpty
@@ -498,9 +498,9 @@ class _DashboardHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(22),
-                      fontWeight: FontWeight.w600,
-                      fontVariations: const [FontVariation('wght', 600)],
+                      fontSize: l.sp(18),
+                      fontWeight: FontWeight.w500,
+                      fontVariations: const [FontVariation('wght', 500)],
                       height: 1.15,
                       color: colors.inkMuted,
                     ),
@@ -511,7 +511,7 @@ class _DashboardHeader extends StatelessWidget {
           ),
           const StatusRibbon(),
           if (onOpenSettings != null) ...[
-            SizedBox(width: l.dp(12)),
+            SizedBox(width: l.dp(10)),
             _SettingsButton(onTap: onOpenSettings!),
           ],
         ],
@@ -529,7 +529,6 @@ class _SettingsButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final update = context.watch<UpdateController>();
     final showDot = update.updateAvailable;
     return Pressable(
@@ -543,51 +542,29 @@ class _SettingsButton extends StatelessWidget {
           children: [
             Container(
               height: l.ribbonHeight,
-              padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color.alphaBlend(
-                      Colors.white.withValues(alpha: isDark ? 0.07 : 0.12),
-                      colors.surfaceStrong,
-                    ),
-                    colors.surfaceStrong,
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(l.dp(26)),
-                border: Border.all(
-                  color: colors.borderBright,
-                  width: l.dp(2.5),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.shadow.withValues(
-                      alpha: isDark ? 0.34 : 0.10,
-                    ),
-                    blurRadius: l.dp(16),
-                    offset: Offset(0, l.dp(5)),
-                  ),
-                ],
+              padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+              decoration: colors.raisedSurface(
+                radius: l.dp(16),
+                borderWidth: l.dp(1.25),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AppIcon(
                     'assets/icons/settings.svg',
-                    size: l.dp(34),
-                    color: colors.ink,
+                    size: l.dp(28),
+                    color: colors.accent,
                   ),
                   SizedBox(width: l.dp(10)),
                   Text(
                     'Settings',
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(28),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
-                      height: 1.1,
+                      fontSize: l.sp(26),
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
+                      height: 1,
+                      letterSpacing: l.sp(-0.2),
                       color: colors.ink,
                     ),
                   ),
@@ -596,18 +573,18 @@ class _SettingsButton extends StatelessWidget {
             ),
             if (showDot)
               Positioned(
-                right: l.dp(10),
-                top: l.dp(8),
+                right: l.dp(-2),
+                top: l.dp(-2),
                 child: Container(
                   key: const ValueKey('settings-update-dot'),
-                  width: l.dp(18),
-                  height: l.dp(18),
+                  width: l.dp(16),
+                  height: l.dp(16),
                   decoration: BoxDecoration(
                     color: colors.warning,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: colors.surfaceStrong,
-                      width: l.dp(2),
+                      width: l.dp(2.5),
                     ),
                   ),
                 ),
@@ -716,39 +693,48 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
       required bool primary,
       required VoidCallback onTap,
     }) {
-      final size = l.dp(primary ? 88 : 66);
-      final fill = primary ? colors.accent : colors.surfaceStrong;
+      final size = l.dp(primary ? 76 : 56);
       final fg = primary ? colors.accentInk : colors.ink;
       final button = Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: fill,
-          border: Border.all(
-            color: primary ? colors.accent : colors.borderStrong,
-            width: l.dp(2),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: colors.shadow.withValues(
-                alpha: Theme.of(context).brightness == Brightness.dark
-                    ? 0.3
-                    : 0.1,
-              ),
-              blurRadius: l.dp(12),
-              offset: Offset(0, l.dp(4)),
-            ),
-          ],
-        ),
+        decoration: primary
+            ? BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.alphaBlend(
+                      Colors.white.withValues(
+                        alpha: colors.isDark ? 0.12 : 0.1,
+                      ),
+                      colors.accent,
+                    ),
+                    colors.accent,
+                  ],
+                ),
+                border: Border.all(color: colors.accent, width: l.dp(1.25)),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.accent.withValues(
+                      alpha: colors.isDark ? 0.2 : 0.16,
+                    ),
+                    blurRadius: l.dp(14),
+                    spreadRadius: -2,
+                    offset: Offset(0, l.dp(3)),
+                  ),
+                ],
+              )
+            : colors.raisedSurface(radius: size / 2, borderWidth: l.dp(1.25)),
         alignment: Alignment.center,
         child: playback.loading && primary
             ? SizedBox(
-                width: l.dp(30),
-                height: l.dp(30),
+                width: l.dp(26),
+                height: l.dp(26),
                 child: CircularProgressIndicator(strokeWidth: 3, color: fg),
               )
-            : AppIcon(asset, size: l.dp(primary ? 38 : 28), color: fg),
+            : AppIcon(asset, size: l.dp(primary ? 32 : 24), color: fg),
       );
       return Opacity(
         opacity: enabled ? 1 : 0.38,
@@ -766,7 +752,7 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
       required String semanticLabel,
       required VoidCallback? onTap,
     }) {
-      final size = l.dp(64);
+      final size = l.dp(52);
       return Opacity(
         opacity: onTap == null ? 0.38 : 1,
         child: Pressable(
@@ -776,21 +762,19 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
           child: Container(
             width: size,
             height: size,
-            decoration: BoxDecoration(
-              color: colors.surfaceStrong,
-              borderRadius: BorderRadius.circular(l.dp(20)),
-              border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+            decoration: colors.raisedSurface(
+              radius: l.dp(14),
+              borderWidth: l.dp(1.25),
             ),
             alignment: Alignment.center,
-            child: AppIcon(iconAsset, size: l.dp(28), color: colors.ink),
+            child: AppIcon(iconAsset, size: l.dp(22), color: colors.ink),
           ),
         ),
       );
     }
 
     return CockpitPanel(
-      padding: EdgeInsets.all(l.dp(20)),
-      radius: 30,
+      padding: EdgeInsets.all(l.dp(18)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -799,7 +783,7 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
               builder: (context, constraints) {
                 final side = math.min(
                   math.min(constraints.maxWidth, constraints.maxHeight),
-                  l.dp(270),
+                  l.dp(232),
                 );
                 return Center(
                   child: SizedBox(
@@ -812,12 +796,12 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
                           seed: currentAlbum?.id ?? 'idle',
                           imageUrl: imageUrl,
                           headers: headers,
-                          radius: l.dp(24),
+                          radius: l.dp(16),
                           borderColor: active
                               ? colors.accent
                               : colors.borderStrong,
-                          borderWidth: l.dp(2),
-                          iconSize: l.dp(54),
+                          borderWidth: l.dp(active ? 1.5 : 1.25),
+                          iconSize: l.dp(44),
                         ),
                         if (active)
                           Positioned(
@@ -825,25 +809,25 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
                             top: l.dp(12),
                             child: Container(
                               padding: EdgeInsets.symmetric(
-                                horizontal: l.dp(14),
-                                vertical: l.dp(6),
+                                horizontal: l.dp(12),
+                                vertical: l.dp(5),
                               ),
                               decoration: BoxDecoration(
-                                color: colors.surface.withValues(alpha: 0.86),
+                                color: colors.surface.withValues(alpha: 0.88),
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
                                   color: colors.accent.withValues(alpha: 0.55),
-                                  width: l.dp(1.5),
+                                  width: l.dp(1.25),
                                 ),
                               ),
                               child: Text(
                                 playing ? 'Now playing' : 'Paused',
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
-                                  fontSize: l.sp(17),
-                                  fontWeight: FontWeight.w800,
+                                  fontSize: l.sp(16),
+                                  fontWeight: FontWeight.w700,
                                   fontVariations: const [
-                                    FontVariation('wght', 800),
+                                    FontVariation('wght', 700),
                                   ],
                                   color: colors.ink,
                                 ),
@@ -855,8 +839,8 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
                             right: l.dp(12),
                             bottom: l.dp(12),
                             child: Container(
-                              width: l.dp(46),
-                              height: l.dp(46),
+                              width: l.dp(40),
+                              height: l.dp(40),
                               decoration: BoxDecoration(
                                 color: colors.accent,
                                 shape: BoxShape.circle,
@@ -864,7 +848,7 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
                               alignment: Alignment.center,
                               child: AppIcon(
                                 'assets/icons/volume-2.svg',
-                                size: l.dp(24),
+                                size: l.dp(20),
                                 color: colors.accentInk,
                               ),
                             ),
@@ -883,11 +867,11 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontSize: l.sp(33),
-              fontWeight: FontWeight.w800,
-              fontVariations: const [FontVariation('wght', 800)],
+              fontSize: l.sp(26),
+              fontWeight: FontWeight.w700,
+              fontVariations: const [FontVariation('wght', 700)],
               height: 1.1,
-              letterSpacing: l.sp(-0.5),
+              letterSpacing: l.sp(-0.3),
               color: colors.ink,
             ),
           ),
@@ -898,9 +882,9 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontSize: l.sp(22),
-              fontWeight: FontWeight.w600,
-              fontVariations: const [FontVariation('wght', 600)],
+              fontSize: l.sp(18),
+              fontWeight: FontWeight.w500,
+              fontVariations: const [FontVariation('wght', 500)],
               height: 1.2,
               color: colors.inkMuted,
             ),
@@ -912,9 +896,9 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
                 formatDuration(position),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(18),
-                  fontWeight: FontWeight.w700,
-                  fontVariations: const [FontVariation('wght', 700)],
+                  fontSize: l.sp(16),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
                   color: colors.inkMuted,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -922,13 +906,13 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
               Expanded(
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
-                    trackHeight: l.dp(11),
+                    trackHeight: l.dp(8),
                     activeTrackColor: colors.accent,
-                    inactiveTrackColor: colors.border,
+                    inactiveTrackColor: colors.borderStrong,
                     thumbColor: colors.accent,
                     overlayColor: colors.accent.withValues(alpha: 0.14),
                     thumbShape: RoundSliderThumbShape(
-                      enabledThumbRadius: l.dp(12),
+                      enabledThumbRadius: l.dp(11),
                     ),
                     overlayShape: RoundSliderOverlayShape(
                       overlayRadius: l.dp(20),
@@ -958,9 +942,9 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
                 formatDuration(total),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(18),
-                  fontWeight: FontWeight.w700,
-                  fontVariations: const [FontVariation('wght', 700)],
+                  fontSize: l.sp(16),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
                   color: colors.inkMuted,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -1005,9 +989,9 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
                 'Volume',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(19),
-                  fontWeight: FontWeight.w600,
-                  fontVariations: const [FontVariation('wght', 600)],
+                  fontSize: l.sp(17),
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
                   color: colors.inkMuted,
                 ),
               ),
@@ -1016,9 +1000,9 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
                 percentLabel,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(24),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontSize: l.sp(22),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   color: colors.ink,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -1039,13 +1023,13 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
               Expanded(
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
-                    trackHeight: l.dp(10),
+                    trackHeight: l.dp(8),
                     activeTrackColor: colors.accent,
-                    inactiveTrackColor: colors.border,
+                    inactiveTrackColor: colors.borderStrong,
                     thumbColor: colors.accent,
                     overlayColor: colors.accent.withValues(alpha: 0.14),
                     thumbShape: RoundSliderThumbShape(
-                      enabledThumbRadius: l.dp(12),
+                      enabledThumbRadius: l.dp(10),
                     ),
                     overlayShape: RoundSliderOverlayShape(
                       overlayRadius: l.dp(18),
@@ -1117,15 +1101,15 @@ class _AlbumSection extends StatelessWidget {
           title,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontSize: l.sp(30),
-            fontWeight: FontWeight.w800,
-            fontVariations: const [FontVariation('wght', 800)],
+            fontSize: l.sp(26),
+            fontWeight: FontWeight.w700,
+            fontVariations: const [FontVariation('wght', 700)],
             height: 1.1,
-            letterSpacing: l.sp(-0.4),
+            letterSpacing: l.sp(-0.3),
             color: colors.ink,
           ),
         ),
-        SizedBox(height: l.dp(10)),
+        SizedBox(height: l.dp(8)),
         if (error != null)
           SizedBox(
             height: l.dp(96),
@@ -1135,9 +1119,9 @@ class _AlbumSection extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(20),
-                  fontWeight: FontWeight.w600,
-                  fontVariations: const [FontVariation('wght', 600)],
+                  fontSize: l.sp(18),
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
                   color: colors.danger,
                 ),
               ),
@@ -1152,9 +1136,9 @@ class _AlbumSection extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(20),
-                  fontWeight: FontWeight.w600,
-                  fontVariations: const [FontVariation('wght', 600)],
+                  fontSize: l.sp(18),
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
                   color: colors.inkMuted,
                 ),
               ),
@@ -1196,7 +1180,7 @@ class _AlbumGrid extends StatelessWidget {
     final l = context.layout;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final gap = l.dp(14);
+        final gap = l.dp(12);
         final cover = math.max(0.0, (constraints.maxWidth - gap * 2) / 3);
         final itemHeight = cover + l.dp(64);
         return GridView.builder(
@@ -1264,35 +1248,35 @@ class _AlbumCard extends StatelessWidget {
                   seed: album.id,
                   imageUrl: imageUrl,
                   headers: headers,
-                  radius: l.dp(24),
+                  radius: l.dp(16),
                   borderColor: isCurrent ? colors.accent : colors.border,
-                  borderWidth: l.dp(2),
-                  iconSize: l.dp(44),
+                  borderWidth: l.dp(isCurrent ? 1.5 : 1.25),
+                  iconSize: l.dp(36),
                 ),
                 if (isCurrent)
                   Positioned(
                     right: l.dp(10),
                     bottom: l.dp(10),
                     child: Container(
-                      width: l.dp(44),
-                      height: l.dp(44),
+                      width: l.dp(38),
+                      height: l.dp(38),
                       decoration: BoxDecoration(
                         color: colors.accent,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: colors.surface,
-                          width: l.dp(2),
+                          width: l.dp(1.25),
                         ),
                       ),
                       alignment: Alignment.center,
                       child: isPlaying
                           ? MiniEqualizer(
-                              size: l.dp(22),
+                              size: l.dp(18),
                               color: colors.accentInk,
                             )
                           : AppIcon(
                               'assets/icons/play.svg',
-                              size: l.dp(20),
+                              size: l.dp(17),
                               color: colors.accentInk,
                             ),
                     ),
@@ -1300,16 +1284,16 @@ class _AlbumCard extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: l.dp(8)),
+          SizedBox(height: l.dp(6)),
           Text(
             album.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontSize: l.sp(24),
-              fontWeight: FontWeight.w800,
-              fontVariations: const [FontVariation('wght', 800)],
+              fontSize: l.sp(20),
+              fontWeight: FontWeight.w700,
+              fontVariations: const [FontVariation('wght', 700)],
               height: 1.15,
               color: colors.ink,
             ),
@@ -1321,9 +1305,9 @@ class _AlbumCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontSize: l.sp(20),
-              fontWeight: FontWeight.w600,
-              fontVariations: const [FontVariation('wght', 600)],
+              fontSize: l.sp(16),
+              fontWeight: FontWeight.w500,
+              fontVariations: const [FontVariation('wght', 500)],
               height: 1.2,
               color: colors.inkMuted,
             ),
@@ -1353,19 +1337,19 @@ class _DashboardError extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontSize: l.sp(22),
-              fontWeight: FontWeight.w600,
-              fontVariations: const [FontVariation('wght', 600)],
+              fontSize: l.sp(18),
+              fontWeight: FontWeight.w500,
+              fontVariations: const [FontVariation('wght', 500)],
               color: colors.inkMuted,
             ),
           ),
-          SizedBox(height: l.dp(14)),
+          SizedBox(height: l.dp(12)),
           CockpitButton(
             label: 'Retry',
             variant: CockpitButtonVariant.raised,
-            height: l.dp(70),
-            fontSize: l.sp(24),
-            padding: EdgeInsets.symmetric(horizontal: l.dp(28)),
+            height: l.dp(54),
+            fontSize: l.sp(20),
+            padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
             onTap: onRetry,
           ),
         ],

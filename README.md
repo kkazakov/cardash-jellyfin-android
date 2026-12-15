@@ -1,10 +1,12 @@
 # CarDash Jellyfin
 
 A focused, landscape-only Jellyfin music client for the car, built with Flutter.
-The **CarDash Horizon** interface is a full-bleed automotive cockpit: a framed
-status ribbon, a split Jellyfin dashboard with a persistent Now Playing deck and
-three-column library, a two-pane album player, a four-tile Settings Hub, and a
-fixed left Navigation Spine on every subpage.
+The **CarDash Mica** interface is a full-bleed automotive cockpit: cool Basalt
+dark and Mist light surfaces, hairline panels, a larger `1.12×` text scale with
+an 18 sp caption floor, a framed time-only status ribbon, a split Jellyfin
+dashboard with a persistent Now Playing deck and three-column library, a
+two-pane album player, a four-tile Settings Hub, and a raised **Back** button
+beside every subpage title with full-width content below.
 
 CarDash Jellyfin is the standalone Jellyfin half of the CarDash launcher. It
 keeps the dashboard, album page, Quick Connect pairing, genre grouping,
@@ -20,7 +22,7 @@ OBD-II, speed, weather, notification-listener, apps and PIN features.
 
 - [GitHub releases](https://github.com/kkazakov/cardash-jellyfin-android/releases) — universal APK attached to each release
 - [GitHub repository](https://github.com/kkazakov/cardash-jellyfin-android) — source code and issue tracker
-- Latest: `cardash-jellyfin-1.1.0.apk` (see [releases/README.md](releases/README.md))
+- Latest: `cardash-jellyfin-1.2.0.apk` (see [releases/README.md](releases/README.md))
 
 Each release attaches `cardash-jellyfin-<version>.apk`. The in-app updater
 checks the public GitHub releases API without blocking the dashboard and hands
@@ -48,7 +50,7 @@ the APK to Android's package installer; installation is never silent.
 
 Screenshots are rendered from the widget-test harness at 1280×800 with the
 app's Manrope font, forced 24-hour ribbon formatting and offline placeholder
-artwork.
+artwork. The Mica 1.2.0 pass refreshes the whole gallery.
 
 ## Features
 
@@ -64,10 +66,13 @@ artwork.
   previous / play-pause / next transport and `−` / `Mute` / `+` volume controls;
   right panel with the full-height track list, active-row highlight, equalizer
   mark and durations. The album year is appended when Jellyfin provides it.
-- **Horizon shell** — fixed left Navigation Spine (`Back` and `Home` tiles plus
-  the 3×3 brand dots) and a framed top-right status ribbon (time only) on the
-  Settings Hub, every settings detail and the album page. The dashboard root has
-  no spine and carries a standalone **Settings** button with an amber update dot.
+- **Mica shell** — every subpage (Settings Hub, settings details and album page)
+  places a raised **Back** button beside the title with full-width content below
+  and no left rail. A slim framed top-right status ribbon (time only) replaces
+  the old spine, and the dashboard root carries a standalone raised **Settings**
+  button with an amber update dot. Page headers, tiles, inputs, switches and
+  overlays use 1.25 dp hairlines, 14–24 dp radii and a soft mica sheen only on
+  touch surfaces.
 - **Settings Hub** — four giant tiles opening dedicated large-control panels:
   - **General** — Light / Dark / Auto theme cards with editable night window
     pills, six accent circles (Mint, Sky, Amber, Rose, Violet, Teal), the
@@ -96,9 +101,11 @@ artwork.
   transcoding. The choice applies to the next album.
 - **Random genres** — up to five grouped families (Metal, Rock, Jazz, Pop, Folk
   and so on); raw server tags are grouped into families.
-- **Themes and accents** — Deep Petrol dark (`#0A0E11` canvas) and warm
-  porcelain light (`#EDECE5` canvas) with Mint default and Sky, Amber, Rose,
-  Violet or Teal accents. Automatic mode follows a configurable night window.
+- **Themes and accents** — Mica **Basalt dark** (`#06090F` canvas) and **Mist
+  light** (`#E9EEF5` canvas) with Mint default and Sky, Amber, Rose, Violet or
+  Teal accents. Larger `1.12×` interface typography with an 18 sp caption floor
+  keeps labels readable at dashboard distance. Automatic mode follows a
+  configurable night window.
 - **Keep the screen on** — a General switch, on by default; it only applies
   while this window is visible, never as a wake lock.
 - **Volume** — the full CarDash volume path, including the FYT/Syu MCU bridge,
@@ -160,7 +167,7 @@ code in Jellyfin and approve it. The dashboard opens once the token is saved.
 | Album page heart | Add or remove the album from Jellyfin favorites |
 | Album page slider | Seek; elapsed / total time is shown beside it |
 | Album page − / Mute / + | Control the same media stream as the hardware keys |
-| Album page Back / Home spine | Back returns to the dashboard; Home pops to the root screen |
+| Album page Back | Returns to the dashboard; there is no Home tile or left rail |
 | Dashboard Settings button | Open the Settings Hub |
 | Settings Hub → General | Theme, night window, accent color, keep screen awake |
 | Settings Hub → Jellyfin | Server status, URL, Quick Connect and Remove pairing |
@@ -211,8 +218,8 @@ The Android status and navigation bars stay visible; the app is not fullscreen.
 
 ```
 lib/
-  core/        Horizon tokens, LayoutScale, theme controller, keep-awake,
-               shared widgets (CockpitPanel/Button/Switch, NavigationSpine,
+  core/        Mica tokens, LayoutScale, theme controller, keep-awake,
+               shared widgets (CockpitPanel/Button/Switch, SubpageHeader,
                SubpageShell, StatusRibbon, AlbumArtwork, MiniEqualizer, overlay)
   data/        Jellyfin models/services, SettingsRepository (single source of truth),
                GitHub UpdateService
@@ -282,11 +289,11 @@ export PATH="$HOME/.local/cardash-toolchain/flutter/bin:$JAVA_HOME/bin:$PATH"
 flutter build apk --release \
   --target-platform android-arm,android-arm64,android-x64
 cp build/app/outputs/flutter-apk/app-release.apk \
-  /tmp/cardash-jellyfin-1.1.0.apk
-sha256sum /tmp/cardash-jellyfin-1.1.0.apk
-gh release create v1.1.0 /tmp/cardash-jellyfin-1.1.0.apk \
-  --target main --title "CarDash Jellyfin 1.1.0" \
-  --notes-file releases/1.1.0.md
+  /tmp/cardash-jellyfin-1.2.0.apk
+sha256sum /tmp/cardash-jellyfin-1.2.0.apk
+gh release create v1.2.0 /tmp/cardash-jellyfin-1.2.0.apk \
+  --target main --title "CarDash Jellyfin 1.2.0" \
+  --notes-file releases/1.2.0.md
 ```
 
 The APK is attached to the GitHub release as

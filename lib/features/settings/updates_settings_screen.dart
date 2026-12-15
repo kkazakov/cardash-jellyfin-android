@@ -36,7 +36,7 @@ class UpdatesSettingsScreen extends StatelessWidget {
       body: Align(
         alignment: Alignment.topCenter,
         child: CockpitPanel(
-          padding: EdgeInsets.all(l.dp(28)),
+          padding: EdgeInsets.all(l.dp(22)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -44,17 +44,18 @@ class UpdatesSettingsScreen extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: l.dp(92),
-                    height: l.dp(92),
+                    width: l.dp(64),
+                    height: l.dp(64),
                     decoration: BoxDecoration(
                       color: available
                           ? colors.accentSoft
                           : colors.surfaceLayer,
-                      borderRadius: BorderRadius.circular(l.dp(26)),
+                      borderRadius: BorderRadius.circular(l.dp(16)),
                       border: Border.all(
                         color: available
-                            ? colors.accent.withValues(alpha: 0.35)
+                            ? colors.accent.withValues(alpha: 0.18)
                             : colors.border,
+                        width: l.dp(1.25),
                       ),
                     ),
                     alignment: Alignment.center,
@@ -62,58 +63,85 @@ class UpdatesSettingsScreen extends StatelessWidget {
                       available
                           ? 'assets/icons/cloud.svg'
                           : 'assets/icons/check.svg',
-                      size: l.dp(48),
+                      size: l.dp(34),
                       color: available ? colors.accent : colors.inkMuted,
                     ),
                   ),
-                  SizedBox(width: l.dp(20)),
+                  SizedBox(width: l.dp(16)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'CarDash Jellyfin updates',
-                          style: settingsTitleStyle(context, 36),
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: l.sp(28),
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
+                            letterSpacing: l.sp(-0.4),
+                            color: colors.ink,
+                          ),
                         ),
-                        SizedBox(height: l.dp(4)),
+                        SizedBox(height: l.dp(3)),
                         Text(
                           status,
-                          style: settingsMutedStyle(
-                            context,
-                            24,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: l.sp(18),
+                            fontWeight: FontWeight.w600,
+                            fontVariations: const [FontVariation('wght', 600)],
                             color: available ? colors.accent : colors.inkMuted,
                           ),
                         ),
                         if (detail != null) ...[
-                          SizedBox(height: l.dp(4)),
-                          Text(detail, style: settingsMutedStyle(context, 21)),
+                          SizedBox(height: l.dp(3)),
+                          Text(
+                            detail,
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: l.sp(16),
+                              fontWeight: FontWeight.w500,
+                              fontVariations: const [
+                                FontVariation('wght', 500),
+                              ],
+                              color: colors.inkMuted,
+                            ),
+                          ),
                         ],
                       ],
                     ),
                   ),
                   if (update.checking || update.installing)
                     Padding(
-                      padding: EdgeInsets.only(left: l.dp(16)),
+                      padding: EdgeInsets.only(left: l.dp(12)),
                       child: SizedBox(
-                        width: l.dp(34),
-                        height: l.dp(34),
+                        width: l.dp(28),
+                        height: l.dp(28),
                         child: CircularProgressIndicator(
-                          strokeWidth: 3,
+                          strokeWidth: 2.5,
                           color: colors.accent,
                         ),
                       ),
                     ),
                 ],
               ),
-              SizedBox(height: l.dp(24)),
-              Divider(color: colors.border, thickness: l.dp(2)),
-              SizedBox(height: l.dp(20)),
+              SizedBox(height: l.dp(18)),
+              const SettingsDivider(),
+              SizedBox(height: l.dp(16)),
               Text(
                 'Updates download from GitHub releases and open Android’s '
                 'installer. Android always asks for confirmation.',
-                style: settingsMutedStyle(context, 22),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(18),
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
+                  height: 1.4,
+                  color: colors.inkMuted,
+                ),
               ),
-              SizedBox(height: l.dp(24)),
+              SizedBox(height: l.dp(20)),
               Row(
                 children: [
                   if (available)
@@ -122,8 +150,8 @@ class UpdatesSettingsScreen extends StatelessWidget {
                           ? 'Downloading…'
                           : 'Update to ${update.latestVersion}',
                       iconAsset: 'assets/icons/cloud.svg',
-                      height: l.dp(84),
-                      fontSize: l.sp(26),
+                      height: l.dp(60),
+                      fontSize: l.sp(21),
                       enabled: !update.installing && !update.checking,
                       onTap: update.installUpdate,
                     )
@@ -133,17 +161,17 @@ class UpdatesSettingsScreen extends StatelessWidget {
                           ? 'Checking…'
                           : 'Check for updates',
                       iconAsset: 'assets/icons/refresh-cw.svg',
-                      height: l.dp(84),
-                      fontSize: l.sp(26),
+                      height: l.dp(60),
+                      fontSize: l.sp(21),
                       enabled: !update.checking && !update.installing,
                       onTap: update.check,
                     ),
-                  SizedBox(width: l.dp(14)),
+                  SizedBox(width: l.dp(12)),
                   CockpitButton(
                     label: 'Release page',
                     variant: CockpitButtonVariant.raised,
-                    height: l.dp(84),
-                    fontSize: l.sp(25),
+                    height: l.dp(60),
+                    fontSize: l.sp(20),
                     onTap: () async {
                       final opened = await update.openReleasePage();
                       if (!opened && context.mounted) {

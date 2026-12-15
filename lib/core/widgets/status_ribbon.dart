@@ -62,11 +62,11 @@ class _StatusRibbonState extends State<StatusRibbon> {
       height: l.ribbonHeight,
       child: Container(
         key: const ValueKey('status-ribbon'),
-        padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(l.dp(26)),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+        padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+        decoration: colors.flatSurface(
+          radius: l.dp(18),
+          borderWidth: l.dp(1.25),
+          stroke: colors.borderStrong,
         ),
         alignment: Alignment.center,
         child: Text(
@@ -74,10 +74,11 @@ class _StatusRibbonState extends State<StatusRibbon> {
           maxLines: 1,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontSize: l.sp(36),
+            fontSize: l.sp(32),
             fontWeight: FontWeight.w800,
             fontVariations: const [FontVariation('wght', 800)],
             height: 1,
+            letterSpacing: l.sp(-0.8),
             color: colors.ink,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

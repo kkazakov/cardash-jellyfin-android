@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'accent_choice.dart';
 import 'app_colors.dart';
+import 'layout_scale.dart';
 
-/// Material 3 theme built from the CarDash Horizon token set.
+/// Material 3 theme built from the CarDash Mica token set.
 class AppTheme {
   const AppTheme._();
 
@@ -38,6 +39,11 @@ class AppTheme {
 
     final textTheme = _textTheme(colors);
 
+    final inputBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: colors.borderStrong, width: 1.25),
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -46,16 +52,16 @@ class AppTheme {
       canvasColor: colors.canvas,
       fontFamily: 'Manrope',
       textTheme: textTheme,
-      iconTheme: IconThemeData(color: colors.ink, size: 28),
-      dividerTheme: DividerThemeData(color: colors.border, thickness: 2),
+      iconTheme: IconThemeData(color: colors.ink, size: 24),
+      dividerTheme: DividerThemeData(color: colors.border, thickness: 1),
       sliderTheme: SliderThemeData(
         activeTrackColor: colors.accent,
-        inactiveTrackColor: colors.border,
+        inactiveTrackColor: colors.borderStrong,
         thumbColor: colors.accent,
-        overlayColor: colors.accent.withValues(alpha: 0.16),
-        trackHeight: 13,
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 16),
-        overlayShape: const RoundSliderOverlayShape(overlayRadius: 30),
+        overlayColor: colors.accent.withValues(alpha: 0.14),
+        trackHeight: 8,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),
         trackShape: const RoundedRectSliderTrackShape(),
         tickMarkShape: SliderTickMarkShape.noTickMark,
         disabledActiveTrackColor: colors.border,
@@ -67,20 +73,13 @@ class AppTheme {
         fillColor: colors.surfaceStrong,
         hintStyle: textTheme.bodyLarge?.copyWith(color: colors.inkDim),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 24,
-          vertical: 18,
+          horizontal: 18,
+          vertical: 14,
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide(color: colors.borderStrong, width: 2),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide(color: colors.borderStrong, width: 2),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide(color: colors.accent, width: 2.5),
+        border: inputBorder,
+        enabledBorder: inputBorder,
+        focusedBorder: inputBorder.copyWith(
+          borderSide: BorderSide(color: colors.accent, width: 1.5),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -88,17 +87,17 @@ class AppTheme {
         contentTextStyle: textTheme.bodyLarge?.copyWith(color: colors.canvas),
         behavior: SnackBarBehavior.floating,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        modalBarrierColor: Color(0xB3000000),
+        modalBarrierColor: Color(0xCC04070B),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
@@ -120,7 +119,7 @@ class AppTheme {
     }) {
       return TextStyle(
         fontFamily: 'Manrope',
-        fontSize: size,
+        fontSize: size * LayoutScale.textScale,
         fontWeight: weight,
         height: height,
         letterSpacing: letterSpacing,
@@ -145,54 +144,54 @@ class AppTheme {
         letterSpacing: -4.0,
       ),
       displaySmall: style(
-        54,
+        52,
         FontWeight.w800,
         800,
         height: 0.9,
         letterSpacing: -1.5,
       ),
       headlineLarge: style(
-        46,
-        FontWeight.w800,
-        800,
+        42,
+        FontWeight.w700,
+        700,
         height: 1.04,
-        letterSpacing: -1.2,
+        letterSpacing: -1.1,
       ),
       headlineMedium: style(
-        42,
-        FontWeight.w800,
-        800,
+        38,
+        FontWeight.w700,
+        700,
         height: 1.08,
-        letterSpacing: -1.0,
+        letterSpacing: -0.9,
       ),
       headlineSmall: style(
-        36,
-        FontWeight.w800,
-        800,
+        32,
+        FontWeight.w700,
+        700,
         height: 1.12,
-        letterSpacing: -0.6,
+        letterSpacing: -0.5,
       ),
       titleLarge: style(
-        32,
-        FontWeight.w800,
-        800,
+        28,
+        FontWeight.w700,
+        700,
         height: 1.15,
-        letterSpacing: -0.4,
+        letterSpacing: -0.3,
       ),
       titleMedium: style(
-        28,
-        FontWeight.w800,
-        800,
+        24,
+        FontWeight.w700,
+        700,
         height: 1.18,
         letterSpacing: -0.2,
       ),
-      titleSmall: style(24, FontWeight.w800, 800, height: 1.2),
-      bodyLarge: style(22, FontWeight.w600, 600, height: 1.26),
-      bodyMedium: style(20, FontWeight.w600, 600, height: 1.28),
-      bodySmall: style(18, FontWeight.w700, 700, height: 1.24),
-      labelLarge: style(24, FontWeight.w800, 800, height: 1.15),
-      labelMedium: style(20, FontWeight.w700, 700, height: 1.2),
-      labelSmall: style(16, FontWeight.w700, 700, height: 1.2),
+      titleSmall: style(21, FontWeight.w700, 700, height: 1.2),
+      bodyLarge: style(20, FontWeight.w500, 500, height: 1.3),
+      bodyMedium: style(18, FontWeight.w500, 500, height: 1.3),
+      bodySmall: style(16, FontWeight.w600, 600, height: 1.25),
+      labelLarge: style(22, FontWeight.w700, 700, height: 1.15),
+      labelMedium: style(18, FontWeight.w600, 600, height: 1.2),
+      labelSmall: style(15, FontWeight.w600, 600, height: 1.2),
     ).apply(bodyColor: colors.ink, displayColor: colors.ink);
   }
 }
