@@ -4,20 +4,39 @@ Universal Android APKs. Each build is signed with the project debug keystore so
 in-place updates keep the same signature. It is suitable for sideloading and
 local testing, not for Play Store distribution.
 
-Gogs limits release attachments to 32 MB, so the repository links the APK from
-`raw/main/releases/` instead of attaching it to the release.
+Starting with 1.1.0, the universal APK is attached to the GitHub release as
+`cardash-jellyfin-<version>.apk` and the in-app updater reads the public GitHub
+releases API. Historical 1.0.x files remain in this folder.
 
-Install with:
+Install the latest release with:
 
 ```bash
-adb install -r cardash-jellyfin-1.0.1.apk
+gh release download v1.1.0 \
+  --repo kkazakov/cardash-jellyfin-android \
+  --pattern 'cardash-jellyfin-1.1.0.apk*'
+adb install -r cardash-jellyfin-1.1.0.apk
 ```
 
 Verify the download with:
 
 ```bash
-sha256sum -c cardash-jellyfin-1.0.1.apk.sha256
+sha256sum -c cardash-jellyfin-1.1.0.apk.sha256
 ```
+
+## 1.1.0 — Horizon redesign
+
+- **File:** `cardash-jellyfin-1.1.0.apk` (GitHub release asset)
+- **Version:** 1.1.0 (versionCode 3)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `590f89b035657c65777c2ba49ee1615221c18f3aae1a8b193045c725653e6027`
+- **Signing:** project debug key copied from CarDash (`C2:8E:5B:0B:…:BE:ED`).
+- **Changes:** CarDash Horizon redesign — Deep Petrol / porcelain themes, Mint
+  plus five accents, split dashboard with persistent Now Playing deck and
+  three-column library, split album player + tracklist, 2×2 Settings Hub
+  (General, Jellyfin, Playback, Updates), full-screen two-column genre picker,
+  Navigation Spine and framed time-only status ribbon, first-run auto-open of
+  Jellyfin setup, deterministic offline album artwork, and GitHub release update
+  checks.
 
 ## 1.0.1 — header cleanup and non-fullscreen
 

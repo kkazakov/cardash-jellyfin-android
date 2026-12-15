@@ -3,29 +3,40 @@
 ## 1. Project Overview
 
 CarDash Jellyfin is a standalone Flutter/Dart Android Jellyfin music client for
-a car tablet. It contains the Jellyfin dashboard, album page, Quick Connect
+a car tablet. It contains the Jellyfin dashboard, album player, Quick Connect
 pairing, genre grouping, streaming-quality choice and Media3 background
 playback extracted from the CarDash launcher. The launcher, OBD-II, speed,
-weather, notification-listener and PIN features are intentionally absent.
+weather, notification-listener, apps and PIN features are intentionally absent.
+
+The UI follows the **CarDash Horizon** design language: Deep Petrol dark and
+warm porcelain light themes, Manrope ExtraBold typography, a fixed left
+Navigation Spine on subpages, a framed time-only Status Ribbon, a 2×2 Settings
+Hub opening dedicated large-control panels, a split Jellyfin dashboard
+(persistent Now Playing deck + three-column library) and a split album player
+(player panel + full-height tracklist). The genre picker is a full-screen
+two-column overlay.
 
 Stack: Flutter 3.47.8 / Dart 3.13.7, Android minSdk 29 (Android 10),
 compile/targetSdk 36, Kotlin bridges, AGP 9.1.0, Gradle 9.3.1, JDK 21. Package
-`com.wasp.cardash_jellyfin`. Landscape-only, tablet-first (1280×800).
+`com.wasp.cardash_jellyfin`. Landscape-only, tablet-first, responsive to
+1280×800, 1280×720 and 1024×600.
 
 You are the implementation agent: keep the app buildable, tested, documented,
 committed, and pushed. Always call this project **CarDash Jellyfin**.
 
 ## 2. Commands
 
-Run from the repository root. `$HOME/.pub-cache` and `$HOME/.gradle` are
-read-only in the sandbox, so use the gitignored `.toolchain/` caches:
+Run from the repository root. `$HOME/.pub-cache` and `$HOME/.gradle` may be
+read-only, so use the gitignored `.toolchain/` caches. On this workstation the
+SDK/toolchain usually lives under `$HOME/.local/cardash-toolchain/*`; older
+`/tmp/cardash-tools/*` paths are fallbacks.
 
 ```bash
+export JAVA_HOME="$HOME/.local/cardash-toolchain/jdk-21.0.13.1+2"
+export ANDROID_HOME="$HOME/.local/cardash-toolchain/android-sdk"
 export PUB_CACHE="$PWD/.toolchain/pub-cache"
 export GRADLE_USER_HOME="$PWD/.toolchain/gradle"
-export JAVA_HOME=/tmp/cardash-tools/jdk-21.0.13+9
-export ANDROID_HOME=/tmp/cardash-tools/android-sdk
-export PATH="/tmp/cardash-tools/flutter/bin:$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
+export PATH="$HOME/.local/cardash-toolchain/flutter/bin:$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 export FLUTTER_SUPPRESS_ANALYTICS=true DART_SUPPRESS_ANALYTICS=true
 
 flutter pub get
@@ -44,28 +55,45 @@ the widget tests are the parity gate.
 
 ## 3. Architecture
 
-- `lib/core/` — theme tokens (`AppColors`, `AccentChoice`), `AppTheme`,
-  `ThemeController`, `DisplayController` (keep-awake), reusable widgets.
+- `lib/core/theme/` — Horizon tokens (`AppColors`: `surfaceLayer`,
+  `borderStrong`, `borderBright`, `inkDim`, `dangerSoft`, etc.),
+  `AccentChoice` (storage keys preserved: `green` = Mint, plus Sky, Amber,
+  Rose, Violet, Teal), `AppTheme` (Manrope ExtraBold scale, 13 dp slider,
+  24 dp inputs), `LayoutScale` (standard/wide/compact tiers), `ThemeController`,
+  `ThemePreference`.
+- `lib/core/widgets/` — `CockpitPanel`, `CockpitButton`, `CockpitSwitch`,
+  `NavigationSpine`, `SubpageHeader`, `SubpageShell`, `StatusRibbon` (time-only),
+  `BrandDots`, `showHorizonOverlay`, `AlbumArtwork` (deterministic offline
+  placeholder), `MiniEqualizer`, plus `Pressable`, `AppIcon`.
+- `lib/core/display_controller.dart` — keep-awake flag.
 - `lib/data/models/` — Jellyfin library/connection/playback, `MediaPlayback`,
-  `VolumeInfo`, update models.
-- `lib/data/services/` — `NativeBridge` (volume/keep-awake/update),
-  `UpdateService`, Jellyfin Quick Connect + library gateway,
-  `JellyfinGenreCatalog`, `JellyfinLibraryService`,
-  `JellyfinPlaybackPlatform`/`NativeJellyfinPlayback`, secure-store adapter.
-- `lib/data/repositories/` — `SettingsRepository`, the SSOT for theme, accent,
-  night window, keep-awake, the Jellyfin URL/enable flag, device id, selected
-  genre families and streaming quality.
-- `lib/features/jellyfin/` — dashboard controller/screen, album screen,
-  app-level `JellyfinPlaybackController`, status strip and back button.
-- `lib/features/home/` — volume-only `SystemController`.
-- `lib/features/settings/` — trimmed Settings screen, Jellyfin card,
-  `JellyfinController` (Quick Connect session), genre dialog, update controller.
+  `VolumeInfo`, `UpdateInfo`.
+- `lib/data/services/` — `NativeBridge` (`LauncherPlatform` for volume and
+  keep-awake), `UpdateService` (public GitHub releases API), Jellyfin Quick
+  Connect + library gateway, `JellyfinGenreCatalog`,
+  `JellyfinLibraryService`, `JellyfinPlaybackPlatform` /
+  `NativeJellyfinPlayback`, secure-store adapter.
+- `lib/data/repositories/settings_repository.dart` — single source of truth for
+  theme, accent, night window, keep-awake, the Jellyfin URL/enable flag, device
+  id, selected genre families and streaming quality.
+- `lib/features/jellyfin/` — `JellyfinDashboardController` (up to 6 albums per
+  section), `JellyfinDashboardScreen` (split Now Playing deck + tabs + 3-column
+  album grids in one vertical scroll), `JellyfinAlbumScreen` (split player
+  panel + tracklist), app-level `JellyfinPlaybackController`,
+  `duration_format.dart`.
+- `lib/features/settings/` — `SettingsHubScreen` (2×2: General, Jellyfin,
+  Playback, Updates), `GeneralSettingsScreen`, `JellyfinDetailScreen`,
+  `PlaybackSettingsScreen`, `UpdatesSettingsScreen`, `settings_widgets.dart`,
+  `JellyfinController` (Quick Connect session), `JellyfinGenreDialog`
+  (full-screen two-column overlay), `UpdateController`.
+- `lib/features/home/system_controller.dart` — volume-only controller with the
+  1.6 s settle window.
 - `android/app/src/main/kotlin/com/wasp/cardash_jellyfin/` — `MainActivity`,
-  `SystemBridge` + `SyuVolumeBridge` (volume), `UpdateBridge` (installer),
-  `JellyfinPlaybackService` (Media3), `JellyfinPlaybackBridge`,
-  `JellyfinPlaybackReporter`.
-- `tool/` — check/install/emulator/screenshot/Gogs release scripts.
-  `docs/` — implementation plan and screenshots.
+  `SystemBridge` + `SyuVolumeBridge` (volume), `UpdateBridge` (GitHub release
+  download + installer), `JellyfinPlaybackService` (Media3),
+  `JellyfinPlaybackBridge`, `JellyfinPlaybackReporter`.
+- `tool/` — check/install/emulator/screenshot scripts. `docs/` —
+  implementation plan and screenshots (`docs/screenshots/`).
 
 Rules:
 - Persisted configuration goes through `SettingsRepository`; never add ad-hoc
@@ -74,31 +102,49 @@ Rules:
   in widgets.
 - Android behavior lives behind `LauncherPlatform` so controllers stay testable.
 - The root route is the dashboard when a saved URL + token exist, otherwise the
-  trimmed Settings screen with the URL field visible.
-- No launcher, HOME role, app list, OBD, weather, telemetry, PIN or notification
-  listener may be reintroduced.
+  Settings Hub. On first run (no saved URL) the Jellyfin detail screen opens
+  automatically so the URL field is immediately visible. After pairing it pops
+  to the dashboard.
+- Quick Connect is the only sign-in path. Never add a username/password form.
+- No launcher, HOME role, app list, OBD, speed, temperature, weather, telemetry,
+  PIN or notification-listener feature may be reintroduced.
 
 ## 4. Conventions
 
-- Use `context.colors` / `AppTheme` tokens, not hard-coded colors in widgets.
+- Use `context.colors` and `context.layout` (`LayoutScale`) for every screen;
+  scale base dp/sp design dimensions with `l.dp(...)` / `l.sp(...)`. Never
+  hard-code theme colors outside the token files (the deterministic
+  `AlbumArtwork` placeholder palette is the one documented exception).
+- Use shared Horizon widgets: `CockpitPanel` for panels/raised cards,
+  `CockpitButton` for actions (primary/raised/danger), `CockpitSwitch` for
+  toggles, `SubpageShell` for every subpage (spine + header + ribbon),
+  `showHorizonOverlay` for full-screen pickers. Use `Pressable` for the 110 ms
+  press-scale feedback.
 - All UI copy is sentence case (except the CarDash Jellyfin name). Keep copy
   short and functional.
 - New native methods: add them to `LauncherPlatform`, `NativeBridge`, the
-  relevant Kotlin bridge and the test fake if used. The Media3 playback commands
-  are the exception: they live behind `JellyfinPlaybackPlatform` /
+  relevant Kotlin bridge and the test fakes. The Media3 playback commands are
+  the exception: they live behind `JellyfinPlaybackPlatform` /
   `NativeJellyfinPlayback` and `JellyfinPlaybackBridge`.
-- Tests: fake `LauncherPlatform` / `SecureStore`;
-  `SharedPreferences.setMockInitialValues({})`; widget tests wrap in
-  `MaterialApp(theme: AppTheme.light())`. Jellyfin tests use
-  `test/jellyfin_fakes.dart`. Test files live in `test/` and end with
-  `_test.dart`.
+- Tests: fake `LauncherPlatform` / `SecureStore` / Jellyfin gateways;
+  `SharedPreferences.setMockInitialValues({})`; widget tests set
+  `tester.binding.setSurfaceSize`; wrap in
+  `MaterialApp(theme: AppTheme.light/dark())`; use `test/jellyfin_fakes.dart`.
+  Test files live in `test/` and end with `_test.dart`.
+- Widget tests must pass without overflow at `1280×800`, `1280×720` and
+  `1024×600` in both themes. Tests use the Ahem font, so pair long titles with
+  `Expanded`/`Flexible` when a row also contains a button.
+- Dispose controllers that own timers (playback polling, Jellyfin health,
+  automatic theme schedule) inside the test body before Flutter's pending-timer
+  check runs; `addTearDown` alone is too late for widget tests.
 - Run `dart format lib test` before committing. Conventional Commits (`feat:`,
-  `fix:`, `docs:`, `chore:`). After every commit, push to `origin`
-  (`git push origin main`); never force-push.
-- Update this file, `README.md` and `docs/` in the same commit as any behavior
-  change.
+  `fix:`, `docs:`, `chore:`). After every commit, push to the current branch /
+  `origin`; never force-push.
+- Update this file, `README.md`, and `docs/IMPLEMENTATION_PLAN.md` in the same
+  commit as any behavior change.
 - Keep the UI fast: no large blur layers, no continuously running decorative
-  animation, prefer implicit animations under ~250 ms.
+  animation, prefer implicit animations under ~250 ms. The only persistent
+  motion is the playback progress poll and status-ribbon minute timer.
 
 ## 5. Boundaries
 
@@ -108,18 +154,20 @@ Rules:
   confirmation.
 - NEVER store, log, or display the Jellyfin access token outside the secure
   store / in-memory native queue. The token never goes in a URL or a log.
-- INTERNET, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`,
-  `POST_NOTIFICATIONS` and `REQUEST_INSTALL_PACKAGES` are approved only for the
-  user-configured Jellyfin server, the app's own media notification/playback,
-  and the public release check/installer.
-- NEVER commit `android/local.properties`, keystores, build outputs, APKs or
-  secrets.
+- Permissions remain limited to `INTERNET`, `FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `POST_NOTIFICATIONS` and
+  `REQUEST_INSTALL_PACKAGES` for the user-configured Jellyfin server, the app's
+  own media notification/playback, and the public release check/installer.
+- NEVER commit `android/local.properties`, keystores, build outputs, new APKs or
+  secrets. Historical 1.0.x APKs already tracked under `releases/` are left
+  untouched; new releases attach the APK to the GitHub release asset instead.
 - REQUIRE human confirmation before changing signing configuration or the
   repository remote.
 
 ## 6. Gotchas
 
-- Use JDK 21 for Gradle; the machine default may be newer.
+- Use JDK 21 for Gradle; the machine default may be newer. The local toolchain
+  is under `$HOME/.local/cardash-toolchain/{flutter,android-sdk,jdk-21.0.13.1+2}`.
 - Do not add the Kotlin Gradle plugin: the Flutter template uses AGP 9.1's
   built-in Kotlin support (`android.builtInKotlin=false`, `android.newDsl=false`
   are preserved).
@@ -143,15 +191,28 @@ Rules:
 - `FLAG_KEEP_SCREEN_ON` is controlled by `DisplayController` from
   `display.keepScreenOn` (default on) through `SystemBridge`; do not hard-code
   it in `MainActivity` or use a wake lock.
-- The status strip is time-only on both the dashboard and the album page. The
-  dashboard is the root route and has no back button; the album page keeps its
-  back button to return to the dashboard. Do not restore a Home button, speed,
-  temperature or other launcher metrics.
-- The dashboard header has a Settings button so the trimmed Settings screen is
-  reachable after pairing. This is the one navigation addition beyond the
-  carried Jellyfin screens.
-- Quick Connect is the only sign-in path. Never add a username/password form.
-  A rejected token disables the integration and clears the token; an unreachable
+- Horizon status ribbon: time-only on the dashboard and every subpage
+  (`StatusRibbon`, `ValueKey('status-ribbon')`). Speed and temperature are
+  launcher telemetry and must not be reintroduced. The ribbon keeps
+  `FontFeature.tabularFigures()` and respects the 12/24-hour system setting.
+- Navigation: the dashboard is the app root and has no Back/Home spine; its
+  header has a standalone **Settings** button (`Open settings` +
+  `ValueKey('settings-update-dot')` when an update is ready). Settings Hub,
+  Settings details and the album page use `SubpageShell` with the fixed left
+  Navigation Spine (`Back` + `Home`). Settings Hub Back exits the app when it
+  is the root route; otherwise it pops. Home pops to the first route.
+- Settings Hub is a 2×2 grid: **General**, **Jellyfin**, **Playback**,
+  **Updates**. Jellyfin detail owns the server summary, enabled switch and
+  Quick Connect flow. Playback detail owns streaming quality (five horizontal
+  cards), Random genres (chips + Edit) and playback notifications permission.
+  General owns theme (Light/Dark/Auto cards + schedule pills), six accent
+  circles, keep-awake switch and version info. Updates owns check/update/release
+  page. Do not re-collapse these into one scrolling settings list.
+- Quick Connect: first run auto-opens Jellyfin detail with the URL field;
+  `main.dart` auto-enables Jellyfin only when there is no saved URL. The access
+  token lives only in secure storage under `jellyfin.accessToken`; the native
+  player receives it in memory and sends it as an `Authorization` header. A
+  rejected token disables the integration and clears the token; an unreachable
   server keeps the token and retries with 5–60 s backoff.
 - Jellyfin 12.2 API contract: `/Items?userId=...` (there is no
   `/Users/{userId}/Items` path); `/Genres` requires a `parentId` of a `music`
@@ -168,54 +229,97 @@ Rules:
   and reporter. Focus loss pauses and keeps position, a transient loss resumes
   on gain, a permanent loss abandons focus. Progressive/transcoded streams may
   report no Media3 duration; the bridge falls back to the queued item duration.
+- Dashboard layout: content padding from `LayoutScale`, gap 14 dp, left Now
+  Playing deck `356 dp` wide (326 wide / 284 compact). The deck shows cover,
+  Now playing pill, title/artist·album, seek slider with local drag state,
+  previous/play-pause/next, and the system volume fader with `−`/`+` and `%?`
+  unconfirmed state. Right side: pill tabs `Albums` / `Favorites` /
+  disabled `Artists`, Shuffle pill (disabled without genres or on load error),
+  and `Recently played` / `Recently added` / `Random` sections in one vertical
+  scroll with 3-column grids (`_AlbumGrid`, 14 dp gap, square covers, active
+  cover accent border + 44 dp badge). The controller still fetches up to 6
+  albums per section. Favorites refreshes on selection and after album close;
+  selecting a Random album re-rolls Random after playback starts.
+- Album page layout: `SubpageShell` + left player panel `520 dp` wide (key
+  `ValueKey('jellyfin-album-progress-card')`, cover key
+  `ValueKey('jellyfin-album-cover')`) and right tracklist panel (key
+  `ValueKey('jellyfin-album-track-list')`). Player: cover (flexible up to 276
+  dp), track title + `Track N of M`, artist, seek slider with drag state,
+  centered previous/play-pause/next cluster with heart at left, and `−` /
+  `Mute`/`Unmute` / `+` volume row. Tracklist rows are at least 96 dp tall,
+  show index, title, active equalizer and duration; active row uses
+  `accentSoft` + accent border. Header wins: album year appended when Jellyfin
+  provides it and not already in the name.
+- Genre picker: full-screen 2-column overlay via `showHorizonOverlay`; search
+  field, five-family cap, disabled sixth card, Save/Cancel footer. Return value
+  is the selected `JellyfinGenreSelection` list.
 - Streaming quality is persisted as `jellyfin.audioQuality`. Direct omits
   `MaxStreamingBitrate`; bitrate choices set `Container=mp3`, `AudioCodec=mp3`,
   `TranscodingContainer=mp3` and `MaxStreamingBitrate`. A change applies to the
   next album.
-- Dashboard layout: the controller asks for 6 albums per row; the screen shows 6
-  when each card is at least 160 px wide, otherwise 5. The Favorites tab uses
-  the same columns in a scrollable grid and shows `No favorites` when empty.
-- Updates use a non-blocking public Gogs release check. The Update action
-  downloads the APK to cache, validates the package name and versionCode, and
-  opens Android's package installer; never install silently. Credentials are
-  only used by `tool/gogs_release.sh` and are never committed or printed.
-- `android/local.properties` is gitignored and points at
-  `/tmp/cardash-tools/android-sdk` and `/tmp/cardash-tools/flutter`.
+- Updates use a non-blocking public GitHub release check (`UpdateService`)
+  against `https://api.github.com/repos/kkazakov/cardash-jellyfin-android/releases?per_page=100`;
+  drafts/prereleases are ignored, the highest published semver with a trusted
+  APK asset (`cardash-jellyfin-<version>.apk`, or another `.apk` asset fallback)
+  wins, and download URLs must be
+  `https://github.com/kkazakov/cardash-jellyfin-android/releases/download/...`.
+  `UpdateBridge.kt` enforces the same host/path before downloading; redirects
+  to GitHub's asset CDN are followed by `HttpURLConnection`. It validates the
+  package name and versionCode before opening Android's installer. Never install
+  silently. Yellow dot on the dashboard Settings button when an update is ready.
+- `AlbumArtwork` renders real Jellyfin covers when an image URL is present and a
+  deterministic tonal placeholder (FNV-hashed palette + headphones glyph) when
+  offline/null, so screenshots and tests need no network.
+- `Pressable` excludes child semantics when `semanticLabel` is provided, so
+  semantics finders see exactly the label (`Mute`, `Shuffle random albums`,
+  `Open settings`, `Back`, `Home`, etc.). Do not remove that unless every
+  labelled control drops its inner text semantics separately.
+- Screenshots in `docs/screenshots/` are 1280×800 Flutter widget-test renders
+  with the bundled Manrope font, offline `AlbumArtwork` placeholders and forced
+  24-hour ribbon formatting. Recapture them from a temporary widget-test harness
+  with `FontLoader('Manrope')` and `matchesGoldenFile(..., --update-goldens)`,
+  then delete the harness so `flutter test` stays deterministic.
+- `tool/emulator.sh` uses the prepared AVDs when installed; there are currently
+  none on this host. ADB screenshots can use `tool/screenshot.sh <name>` on a
+  real device.
 
 ## 7. Releasing
 
-Remote: `origin` = `https://git.krasi.net/kkazakov/cardash-jellyfin.git`, branch
-`main`. The public releases page is
-`https://git.krasi.net/kkazakov/cardash-jellyfin/releases`.
+Remote: `origin` = `git@github.com:kkazakov/cardash-jellyfin-android.git`,
+branch `main`. Public releases:
+`https://github.com/kkazakov/cardash-jellyfin-android/releases`.
 
 Release checklist:
 
 1. Keep `version:` in `pubspec.yaml` and `appVersion` in
-   `lib/core/app_version.dart` identical. Increment versionCode.
-2. Run `./tool/check.sh`.
-3. Build the universal APK:
-   `JAVA_HOME=/tmp/cardash-tools/jdk-21.0.13+9 flutter build apk --release --target-platform android-arm,android-arm64,android-x64`
-4. Copy to `releases/cardash-jellyfin-<version>.apk`, write
-   `releases/cardash-jellyfin-<version>.apk.sha256`, update
-   `releases/README.md`, then commit and push.
-5. Publish a Gogs release with
-   `GOGS_REPO=kkazakov/cardash-jellyfin ./tool/gogs_release.sh v<version> "CarDash Jellyfin <version>" releases/<version>.md`.
-   Gogs attachments cap at 32 MB, so link the raw APK from the release body
-   instead of attaching it.
-6. The release uses the project debug keystore at
+   `lib/core/app_version.dart` identical. Increment the build number
+   (`versionCode`).
+2. Run `./tool/check.sh` (analyze + format check + tests).
+3. Build the universal APK with JDK 21:
+   `flutter build apk --release --target-platform android-arm,android-arm64,android-x64`.
+4. Copy `build/app/outputs/flutter-apk/app-release.apk` to a temp file named
+   `cardash-jellyfin-<version>.apk` (do not commit the APK) and record its
+   SHA-256 in `releases/<version>.md` and `releases/README.md`.
+5. Update `README.md`, `AGENTS.md`, `docs/IMPLEMENTATION_PLAN.md` and
+   screenshots in the same commit. Commit on the feature/main branch and push
+   to `origin`; never force-push.
+6. Publish the GitHub release with the APK attached:
+   `gh release create v<version> cardash-jellyfin-<version>.apk --target <branch> --title "CarDash Jellyfin <version>" --notes-file releases/<version>.md`.
+   The asset filename must be `cardash-jellyfin-<version>.apk` so
+   `UpdateService` finds it.
+7. The release uses the project debug keystore at
    `android/keystore/debug.keystore` (certificate SHA-256
    `C2:8E:5B:0B:E0:F8:27:EE:12:22:B0:62:9F:EE:1C:F2:7E:14:3F:78:95:86:1E:3F:34:15:A6:E5:3A:06:BE:ED`),
-   gitignored. Never let Gradle generate a fresh release key.
-7. Optional remote-ADB install (`100.101.102.21:5037`) is best-effort; skip it
+   gitignored. Never let Gradle generate a fresh release key and never change
+   signing configuration without human confirmation.
+8. Optional remote-ADB install (`100.101.102.21:5037`) is best-effort; skip it
    silently when unreachable.
 
-## 8. Gogs credentials
+## 8. Release credentials
 
-- Never commit, print, or paste the Gogs token or web password into chat, commit
+- Use the authenticated `gh` CLI for GitHub release operations.
+- Never commit, print, or paste GitHub tokens or credentials into chat, commit
   messages, logs, release bodies, or shell history.
-- Web credentials live in gitignored `android/keystore/gogs_credentials`
-  (mode 600) or `$HOME/.config/cardash/gogs_credentials`.
-- API token lives in `android/keystore/gogs_token` or
-  `$HOME/.config/cardash/gogs_token`.
-- `tool/gogs_release.sh` reads the credentials file; do not pass secrets on the
-  command line.
+- Legacy gitignored Gogs credential files may exist locally from earlier
+  releases; they are not used by this repository anymore and must not be
+  committed or printed.

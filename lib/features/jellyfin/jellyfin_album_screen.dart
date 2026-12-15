@@ -1,18 +1,24 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/layout_scale.dart';
+import '../../core/widgets/album_artwork.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../core/widgets/cockpit_button.dart';
+import '../../core/widgets/cockpit_panel.dart';
+import '../../core/widgets/mini_equalizer.dart';
 import '../../core/widgets/pressable.dart';
+import '../../core/widgets/subpage_shell.dart';
 import '../../data/models/jellyfin_library.dart';
 import '../../data/models/media_playback.dart';
 import '../../data/services/jellyfin_library_service.dart';
 import '../home/system_controller.dart';
+import 'duration_format.dart';
 import 'jellyfin_playback_controller.dart';
-import 'widgets/jellyfin_back_button.dart';
-import 'widgets/jellyfin_status_strip.dart';
 
 class JellyfinAlbumScreen extends StatefulWidget {
   const JellyfinAlbumScreen({super.key, required this.album});
@@ -29,19 +35,41 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
   late bool _isFavorite;
   bool _favoriteBusy = false;
   double? _seekDragMs;
+  int? _trackCount;
+  Duration? _totalDuration;
 
   @override
   void initState() {
     super.initState();
     _library = context.read<JellyfinLibraryService>();
-    _tracksFuture = _library.albumTracks(widget.album.id);
+    _tracksFuture = _loadTracks();
     _isFavorite = widget.album.isFavorite;
     unawaited(_loadFavorite());
   }
 
+  Future<List<JellyfinTrack>> _loadTracks() {
+    final future = _library.albumTracks(widget.album.id);
+    unawaited(
+      future.then((tracks) {
+        if (!mounted) return;
+        var total = Duration.zero;
+        for (final track in tracks) {
+          total += track.duration;
+        }
+        setState(() {
+          _trackCount = tracks.length;
+          _totalDuration = total;
+        });
+      }, onError: (_) {}),
+    );
+    return future;
+  }
+
   void _reloadTracks() {
     setState(() {
-      _tracksFuture = _library.albumTracks(widget.album.id);
+      _trackCount = null;
+      _totalDuration = null;
+      _tracksFuture = _loadTracks();
     });
   }
 
@@ -75,10 +103,25 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
     }
   }
 
+  String _albumTitle(JellyfinAlbum album) {
+    final year = album.year;
+    if (year == null || year <= 0 || album.name.contains('($year)')) {
+      return album.name;
+    }
+    return '${album.name} ($year)';
+  }
+
+  String _albumSubtitle(JellyfinAlbum album) {
+    final artist = album.artist.isEmpty ? 'Unknown artist' : album.artist;
+    final count = _trackCount;
+    if (count == null) return artist;
+    return '$artist · $count ${count == 1 ? 'track' : 'tracks'}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
     final playback = context.watch<JellyfinPlaybackController>();
     final system = context.watch<SystemController>();
 
@@ -98,6 +141,15 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
     final currentTrackId = active
         ? (currentItem?.trackId ?? playback.snapshot.itemId)
         : null;
+    final queueLength = playback.queueItems.length;
+    final queueIndex = active ? playback.snapshot.index : -1;
+    final trackLabel = active && queueIndex >= 0 && queueIndex < queueLength
+        ? 'Track ${queueIndex + 1} of $queueLength'
+        : active
+        ? (playing ? 'Now playing' : 'Paused')
+        : playback.loading
+        ? 'Starting…'
+        : 'Ready';
     final media = active
         ? playback.mediaPlayback
         : MediaPlayback(
@@ -110,375 +162,401 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
         ?.toString();
     final headers = _library.imageHeaders;
 
-    Widget cover() {
-      final placeholder = ColoredBox(
-        color: colors.surfaceStrong,
-        child: Center(
-          child: AppIcon(
-            'assets/icons/headphones.svg',
-            size: 54,
-            color: colors.inkFaint,
-          ),
-        ),
-      );
-      return Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Container(
-              key: const ValueKey('jellyfin-album-cover'),
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: colors.border),
-              ),
-              child: imageUrl == null
-                  ? placeholder
-                  : Image.network(
-                      imageUrl,
-                      headers: headers,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => placeholder,
-                    ),
-            ),
-          ),
-        ),
-      );
-    }
+    final error = playback.error;
+    final durationMs = media.durationMs > 0
+        ? media.durationMs
+        : (playback.currentItem?.durationMs ?? 0);
+    final total = Duration(milliseconds: durationMs);
+    final rawPosition = (_seekDragMs ?? media.positionMs.toDouble()).clamp(
+      0.0,
+      durationMs > 0 ? durationMs.toDouble() : 1.0,
+    );
+    final position = Duration(milliseconds: rawPosition.round());
+    final canSeek = active && durationMs > 0;
+    final canToggle = !playback.loading;
 
-    Widget controls({double? minHeight}) {
-      final error = playback.error;
-      final durationMs = media.durationMs > 0
-          ? media.durationMs
-          : (playback.currentItem?.durationMs ?? 0);
-      final total = Duration(milliseconds: durationMs);
-      final rawPosition = (_seekDragMs ?? media.positionMs.toDouble()).clamp(
-        0.0,
-        durationMs > 0 ? durationMs.toDouble() : 1.0,
-      );
-      final position = Duration(milliseconds: rawPosition.round());
-      final canSeek = active && durationMs > 0;
-      final canToggle = !playback.loading;
-
-      final content = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    Widget playerPanel() {
+      return SizedBox(
+        key: const ValueKey('jellyfin-album-progress-card'),
+        child: CockpitPanel(
+          padding: EdgeInsets.all(l.dp(24)),
+          radius: 30,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                active
-                    ? (playing ? 'Now playing' : 'Paused')
-                    : playback.loading
-                    ? 'Starting playback…'
-                    : 'Ready',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colors.inkMuted,
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final side = math.min(
+                      math.min(constraints.maxWidth, constraints.maxHeight),
+                      l.dp(276),
+                    );
+                    return Center(
+                      child: SizedBox(
+                        key: const ValueKey('jellyfin-album-cover'),
+                        width: side,
+                        height: side,
+                        child: AlbumArtwork(
+                          seed: widget.album.id,
+                          imageUrl: imageUrl,
+                          headers: headers,
+                          radius: l.dp(28),
+                          borderColor: colors.borderStrong,
+                          borderWidth: l.dp(2.5),
+                          iconSize: l.dp(64),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                currentTitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.headlineSmall,
+              SizedBox(height: l.dp(14)),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
+                      currentTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: l.sp(40),
+                        fontWeight: FontWeight.w800,
+                        fontVariations: const [FontVariation('wght', 800)],
+                        height: 1.08,
+                        letterSpacing: l.sp(-0.8),
+                        color: colors.ink,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: l.dp(12)),
+                  Text(
+                    trackLabel,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: l.sp(21),
+                      fontWeight: FontWeight.w600,
+                      fontVariations: const [FontVariation('wght', 600)],
+                      color: colors.inkMuted,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 2),
+              SizedBox(height: l.dp(2)),
               Text(
                 currentArtist.isEmpty ? 'Unknown artist' : currentArtist,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(24),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
+                  height: 1.2,
                   color: colors.inkMuted,
                 ),
               ),
-            ],
-          ),
-          if (error != null) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    error,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.danger,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    unawaited(playback.playAlbum(widget.album));
-                  },
-                  style: TextButton.styleFrom(foregroundColor: colors.accent),
-                  child: const Text('Retry'),
-                ),
-              ],
-            ),
-          ],
-        ],
-      );
-      final card = Container(
-        key: const ValueKey('jellyfin-album-progress-card'),
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: colors.border),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: SliderTheme(
-                    data: SliderTheme.of(context).copyWith(
-                      trackHeight: 4,
-                      activeTrackColor: colors.accent,
-                      inactiveTrackColor: colors.border,
-                      thumbColor: colors.accent,
-                      overlayColor: colors.accent.withValues(alpha: 0.12),
-                      thumbShape: const RoundSliderThumbShape(
-                        enabledThumbRadius: 8,
-                      ),
-                      overlayShape: const RoundSliderOverlayShape(
-                        overlayRadius: 18,
+              if (error != null) ...[
+                SizedBox(height: l.dp(8)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        error,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: l.sp(18),
+                          fontWeight: FontWeight.w600,
+                          fontVariations: const [FontVariation('wght', 600)],
+                          color: colors.danger,
+                        ),
                       ),
                     ),
-                    child: Slider(
-                      min: 0,
-                      max: durationMs > 0 ? durationMs.toDouble() : 1,
-                      value: durationMs > 0 ? rawPosition : 0,
-                      onChanged: canSeek
-                          ? (value) {
-                              setState(() => _seekDragMs = value);
-                            }
-                          : null,
-                      onChangeEnd: canSeek
-                          ? (value) {
-                              setState(() => _seekDragMs = null);
-                              unawaited(
-                                playback.seek(
-                                  Duration(milliseconds: value.round()),
-                                ),
-                              );
-                            }
-                          : null,
+                    SizedBox(width: l.dp(8)),
+                    CockpitButton(
+                      label: 'Retry',
+                      variant: CockpitButtonVariant.raised,
+                      height: l.dp(52),
+                      fontSize: l.sp(20),
+                      padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+                      onTap: () {
+                        unawaited(playback.playAlbum(widget.album));
+                      },
                     ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  '${_formatDuration(position)} / ${_formatDuration(total)}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.inkMuted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  ],
                 ),
               ],
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 80,
-              child: Stack(
-                alignment: Alignment.center,
+              SizedBox(height: l.dp(10)),
+              Row(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _AlbumTransportButton(
-                        asset: 'assets/icons/skip-back.svg',
-                        semanticLabel: 'Previous track',
-                        enabled: active && playback.canGoPrevious,
-                        onTap: () => unawaited(playback.previous()),
-                      ),
-                      const SizedBox(width: 20),
-                      _AlbumTransportButton(
-                        asset: playing
-                            ? 'assets/icons/pause.svg'
-                            : 'assets/icons/play.svg',
-                        semanticLabel: playing ? 'Pause music' : 'Play music',
-                        primary: true,
-                        enabled: canToggle,
-                        onTap: () {
-                          if (playback.loading) return;
-                          if (active) {
-                            unawaited(playback.toggle());
-                          } else {
-                            unawaited(playback.playAlbum(widget.album));
-                          }
-                        },
-                      ),
-                      const SizedBox(width: 20),
-                      _AlbumTransportButton(
-                        asset: 'assets/icons/skip-forward.svg',
-                        semanticLabel: 'Next track',
-                        enabled: active && playback.canGoNext,
-                        onTap: () => unawaited(playback.next()),
-                      ),
-                    ],
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: _FavoriteButton(
-                      isFavorite: _isFavorite,
-                      busy: _favoriteBusy,
-                      onTap: _toggleFavorite,
+                  Text(
+                    formatDuration(position),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: l.sp(20),
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
+                      color: colors.inkMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: _AlbumVolumeControls(system: system),
+                  Expanded(
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: l.dp(13),
+                        activeTrackColor: colors.accent,
+                        inactiveTrackColor: colors.border,
+                        thumbColor: colors.accent,
+                        overlayColor: colors.accent.withValues(alpha: 0.14),
+                        thumbShape: RoundSliderThumbShape(
+                          enabledThumbRadius: l.dp(16),
+                        ),
+                        overlayShape: RoundSliderOverlayShape(
+                          overlayRadius: l.dp(24),
+                        ),
+                      ),
+                      child: Slider(
+                        min: 0,
+                        max: durationMs > 0 ? durationMs.toDouble() : 1,
+                        value: durationMs > 0 ? rawPosition : 0,
+                        onChanged: canSeek
+                            ? (value) {
+                                setState(() => _seekDragMs = value);
+                              }
+                            : null,
+                        onChangeEnd: canSeek
+                            ? (value) {
+                                setState(() => _seekDragMs = null);
+                                unawaited(
+                                  playback.seek(
+                                    Duration(milliseconds: value.round()),
+                                  ),
+                                );
+                              }
+                            : null,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    formatDuration(total),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: l.sp(20),
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
+                      color: colors.inkMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ],
               ),
+              SizedBox(height: l.dp(8)),
+              SizedBox(
+                height: l.dp(106),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _AlbumTransportButton(
+                          asset: 'assets/icons/skip-back.svg',
+                          semanticLabel: 'Previous track',
+                          size: l.dp(78),
+                          iconSize: l.dp(32),
+                          enabled: active && playback.canGoPrevious,
+                          onTap: () => unawaited(playback.previous()),
+                        ),
+                        SizedBox(width: l.dp(16)),
+                        _AlbumTransportButton(
+                          asset: playing
+                              ? 'assets/icons/pause.svg'
+                              : 'assets/icons/play.svg',
+                          semanticLabel: playing ? 'Pause music' : 'Play music',
+                          primary: true,
+                          size: l.dp(106),
+                          iconSize: l.dp(44),
+                          enabled: canToggle,
+                          onTap: () {
+                            if (playback.loading) return;
+                            if (active) {
+                              unawaited(playback.toggle());
+                            } else {
+                              unawaited(playback.playAlbum(widget.album));
+                            }
+                          },
+                        ),
+                        SizedBox(width: l.dp(16)),
+                        _AlbumTransportButton(
+                          asset: 'assets/icons/skip-forward.svg',
+                          semanticLabel: 'Next track',
+                          size: l.dp(78),
+                          iconSize: l.dp(32),
+                          enabled: active && playback.canGoNext,
+                          onTap: () => unawaited(playback.next()),
+                        ),
+                      ],
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: _FavoriteButton(
+                        size: l.dp(76),
+                        isFavorite: _isFavorite,
+                        busy: _favoriteBusy,
+                        onTap: _toggleFavorite,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: l.dp(12)),
+              _AlbumVolumeControls(system: system),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget trackListPanel() {
+      String summary;
+      final count = _trackCount;
+      final duration = _totalDuration;
+      if (count == null) {
+        summary = '';
+      } else {
+        final minutes = math.max(0, (duration?.inSeconds ?? 0) / 60).round();
+        summary = '$count ${count == 1 ? 'track' : 'tracks'} · $minutes min';
+      }
+      return CockpitPanel(
+        padding: EdgeInsets.all(l.dp(20)),
+        radius: 30,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  'Tracks',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: l.sp(30),
+                    fontWeight: FontWeight.w800,
+                    fontVariations: const [FontVariation('wght', 800)],
+                    height: 1.1,
+                    color: colors.ink,
+                  ),
+                ),
+                const Spacer(),
+                if (summary.isNotEmpty)
+                  Text(
+                    summary,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: l.sp(21),
+                      fontWeight: FontWeight.w600,
+                      fontVariations: const [FontVariation('wght', 600)],
+                      color: colors.inkMuted,
+                    ),
+                  ),
+              ],
+            ),
+            SizedBox(height: l.dp(10)),
+            Expanded(
+              child: FutureBuilder<List<JellyfinTrack>>(
+                future: _tracksFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Could not load tracks.',
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: l.sp(22),
+                              fontWeight: FontWeight.w600,
+                              fontVariations: const [
+                                FontVariation('wght', 600),
+                              ],
+                              color: colors.inkMuted,
+                            ),
+                          ),
+                          SizedBox(height: l.dp(12)),
+                          CockpitButton(
+                            label: 'Retry',
+                            variant: CockpitButtonVariant.raised,
+                            height: l.dp(64),
+                            fontSize: l.sp(23),
+                            onTap: _reloadTracks,
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  final tracks = snapshot.data ?? const <JellyfinTrack>[];
+                  if (tracks.isEmpty) {
+                    return Center(
+                      child: Text(
+                        'No tracks in this album.',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: l.sp(22),
+                          fontWeight: FontWeight.w600,
+                          fontVariations: const [FontVariation('wght', 600)],
+                          color: colors.inkMuted,
+                        ),
+                      ),
+                    );
+                  }
+                  return SizedBox.expand(
+                    key: const ValueKey('jellyfin-album-track-list'),
+                    child: ListView.separated(
+                      padding: EdgeInsets.zero,
+                      itemCount: tracks.length,
+                      separatorBuilder: (_, _) => Divider(
+                        color: colors.border.withValues(alpha: 0.7),
+                        height: l.dp(2),
+                        thickness: l.dp(1.5),
+                      ),
+                      itemBuilder: (context, index) {
+                        final track = tracks[index];
+                        return _TrackRow(
+                          track: track,
+                          isCurrent: track.id == currentTrackId,
+                          isPlaying: playing,
+                          onTap: () => _playTrack(tracks, index),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
             ),
           ],
         ),
       );
-      final column = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          content,
-          Padding(padding: const EdgeInsets.only(top: 14), child: card),
-        ],
-      );
-      if (minHeight == null) return column;
-      return ConstrainedBox(
-        constraints: BoxConstraints(minHeight: minHeight),
-        child: column,
-      );
     }
 
-    Widget trackList() {
-      return Column(
+    return SubpageShell(
+      title: _albumTitle(widget.album),
+      subtitle: _albumSubtitle(widget.album),
+      body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Text(
-                'Tracks',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Expanded(
-            child: FutureBuilder<List<JellyfinTrack>>(
-              future: _tracksFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Could not load tracks.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.inkMuted,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: _reloadTracks,
-                          style: TextButton.styleFrom(
-                            foregroundColor: colors.accent,
-                          ),
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                final tracks = snapshot.data ?? const <JellyfinTrack>[];
-                if (tracks.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'No tracks in this album.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.inkMuted,
-                      ),
-                    ),
-                  );
-                }
-                return ListView.separated(
-                  padding: EdgeInsets.zero,
-                  itemCount: tracks.length,
-                  separatorBuilder: (_, _) =>
-                      Divider(color: colors.border, height: 1),
-                  itemBuilder: (context, index) {
-                    final track = tracks[index];
-                    return _TrackRow(
-                      track: track,
-                      isCurrent: track.id == currentTrackId,
-                      isPlaying: playing,
-                      onTap: () => _playTrack(tracks, index),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
+          SizedBox(width: l.dp(520), child: playerPanel()),
+          SizedBox(width: l.dp(16)),
+          Expanded(child: trackListPanel()),
         ],
-      );
-    }
-
-    Widget body(BoxConstraints constraints) {
-      final coverWidth = (constraints.maxWidth * 0.21).clamp(140.0, 252.0);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: coverWidth, child: cover()),
-              const SizedBox(width: 18),
-              Expanded(child: controls(minHeight: coverWidth)),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: SizedBox.expand(
-              key: const ValueKey('jellyfin-album-track-list'),
-              child: trackList(),
-            ),
-          ),
-        ],
-      );
-    }
-
-    return Scaffold(
-      backgroundColor: colors.canvas,
-      body: Container(
-        decoration: homeBackground(colors, theme.brightness),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(36, 22, 36, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _AlbumHeader(album: widget.album),
-                const SizedBox(height: 14),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => body(constraints),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -497,67 +575,15 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
   }
 }
 
-class _AlbumHeader extends StatelessWidget {
-  const _AlbumHeader({required this.album});
-
-  final JellyfinAlbum album;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final theme = Theme.of(context);
-    final year = album.year;
-    final title = year == null || year <= 0 || album.name.contains('($year)')
-        ? album.name
-        : '${album.name} ($year)';
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const JellyfinBackButton(),
-        const SizedBox(width: 18),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Album',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colors.inkMuted,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.headlineLarge,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                album.artist.isEmpty ? 'Unknown artist' : album.artist,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.inkMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        const JellyfinStatusStrip(),
-      ],
-    );
-  }
-}
-
 class _FavoriteButton extends StatelessWidget {
   const _FavoriteButton({
+    required this.size,
     required this.isFavorite,
     required this.busy,
     required this.onTap,
   });
 
+  final double size;
   final bool isFavorite;
   final bool busy;
   final VoidCallback onTap;
@@ -565,29 +591,29 @@ class _FavoriteButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.layout;
     return Pressable(
       onTap: busy ? null : onTap,
       semanticLabel: isFavorite ? 'Remove from favorites' : 'Add to favorites',
       pressedScale: 0.94,
       child: Container(
-        width: 69,
-        height: 69,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: isFavorite ? colors.accentSoft : colors.surface,
           shape: BoxShape.circle,
           border: Border.all(
-            color: isFavorite
-                ? colors.accent.withValues(alpha: 0.3)
-                : colors.border,
+            color: isFavorite ? colors.accent : colors.borderStrong,
+            width: l.dp(2.5),
           ),
         ),
         alignment: Alignment.center,
         child: busy
             ? SizedBox(
-                width: 24,
-                height: 24,
+                width: size * 0.36,
+                height: size * 0.36,
                 child: CircularProgressIndicator(
-                  strokeWidth: 2,
+                  strokeWidth: 2.5,
                   color: colors.accent,
                 ),
               )
@@ -595,9 +621,69 @@ class _FavoriteButton extends StatelessWidget {
                 isFavorite
                     ? 'assets/icons/heart-filled.svg'
                     : 'assets/icons/heart.svg',
-                size: 32,
+                size: size * 0.5,
                 color: isFavorite ? colors.accent : colors.inkMuted,
               ),
+      ),
+    );
+  }
+}
+
+class _AlbumTransportButton extends StatelessWidget {
+  const _AlbumTransportButton({
+    required this.asset,
+    required this.semanticLabel,
+    required this.size,
+    required this.iconSize,
+    required this.onTap,
+    this.enabled = true,
+    this.primary = false,
+  });
+
+  final String asset;
+  final String semanticLabel;
+  final double size;
+  final double iconSize;
+  final VoidCallback onTap;
+  final bool enabled;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l = context.layout;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: Pressable(
+        onTap: enabled ? onTap : null,
+        semanticLabel: semanticLabel,
+        pressedScale: 0.93,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: primary ? colors.accent : colors.surfaceStrong,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: primary ? colors.accent : colors.borderStrong,
+              width: l.dp(2),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.shadow.withValues(alpha: isDark ? 0.3 : 0.08),
+                blurRadius: l.dp(12),
+                offset: Offset(0, l.dp(4)),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: AppIcon(
+            asset,
+            size: iconSize,
+            color: primary ? colors.accentInk : colors.ink,
+          ),
+        ),
       ),
     );
   }
@@ -611,46 +697,70 @@ class _AlbumVolumeControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.layout;
     final enabled = !system.isVolumeFixed;
+    final muted = system.isMuted;
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
         _AlbumVolumeStep(
-          icon: Icons.remove_rounded,
+          iconAsset: 'assets/icons/minus.svg',
           semanticLabel: 'Volume down',
+          width: l.dp(70),
+          height: l.dp(68),
           onTap: enabled ? () => unawaited(system.adjustVolume(-1)) : null,
         ),
-        const SizedBox(width: 8),
-        Pressable(
-          onTap: enabled ? () => unawaited(system.toggleMute()) : null,
-          semanticLabel: system.isMuted ? 'Unmute' : 'Mute',
-          pressedScale: 0.92,
-          child: Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: system.isMuted ? colors.accentSoft : colors.surfaceStrong,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: system.isMuted
-                    ? colors.accent.withValues(alpha: 0.25)
-                    : colors.border,
+        SizedBox(width: l.dp(10)),
+        Expanded(
+          child: Opacity(
+            opacity: enabled ? 1 : 0.4,
+            child: Pressable(
+              onTap: enabled ? () => unawaited(system.toggleMute()) : null,
+              semanticLabel: muted ? 'Unmute' : 'Mute',
+              pressedScale: 0.97,
+              child: Container(
+                height: l.dp(68),
+                decoration: BoxDecoration(
+                  color: muted ? colors.accentSoft : colors.surfaceStrong,
+                  borderRadius: BorderRadius.circular(l.dp(22)),
+                  border: Border.all(
+                    color: muted ? colors.accent : colors.borderStrong,
+                    width: l.dp(2),
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AppIcon(
+                      muted
+                          ? 'assets/icons/volume-x.svg'
+                          : 'assets/icons/volume-2.svg',
+                      size: l.dp(28),
+                      color: muted ? colors.accent : colors.inkMuted,
+                    ),
+                    SizedBox(width: l.dp(10)),
+                    Text(
+                      muted ? 'Unmute' : 'Mute',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: l.sp(24),
+                        fontWeight: FontWeight.w800,
+                        fontVariations: const [FontVariation('wght', 800)],
+                        color: colors.ink,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            alignment: Alignment.center,
-            child: AppIcon(
-              system.isMuted
-                  ? 'assets/icons/volume-x.svg'
-                  : 'assets/icons/volume-2.svg',
-              size: 26,
-              color: system.isMuted ? colors.accent : colors.inkMuted,
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: l.dp(10)),
         _AlbumVolumeStep(
-          icon: Icons.add_rounded,
+          iconAsset: 'assets/icons/plus.svg',
           semanticLabel: 'Volume up',
+          width: l.dp(70),
+          height: l.dp(68),
           onTap: enabled ? () => unawaited(system.adjustVolume(1)) : null,
         ),
       ],
@@ -660,79 +770,42 @@ class _AlbumVolumeControls extends StatelessWidget {
 
 class _AlbumVolumeStep extends StatelessWidget {
   const _AlbumVolumeStep({
-    required this.icon,
+    required this.iconAsset,
     required this.semanticLabel,
+    required this.width,
+    required this.height,
     required this.onTap,
   });
 
-  final IconData icon;
+  final String iconAsset;
   final String semanticLabel;
+  final double width;
+  final double height;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Pressable(
-      onTap: onTap,
-      semanticLabel: semanticLabel,
-      pressedScale: 0.92,
-      child: Container(
-        width: 60,
-        height: 60,
-        decoration: BoxDecoration(
-          color: colors.surfaceStrong,
-          shape: BoxShape.circle,
-          border: Border.all(color: colors.border),
-        ),
-        alignment: Alignment.center,
-        child: Icon(
-          icon,
-          size: 26,
-          color: onTap == null ? colors.inkFaint : colors.inkMuted,
-        ),
-      ),
-    );
-  }
-}
-
-class _AlbumTransportButton extends StatelessWidget {
-  const _AlbumTransportButton({
-    required this.asset,
-    required this.semanticLabel,
-    required this.onTap,
-    this.enabled = true,
-    this.primary = false,
-  });
-
-  final String asset;
-  final String semanticLabel;
-  final VoidCallback onTap;
-  final bool enabled;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final size = primary ? 80.0 : 62.0;
+    final l = context.layout;
     return Opacity(
-      opacity: enabled ? 1 : 0.4,
+      opacity: onTap == null ? 0.4 : 1,
       child: Pressable(
-        onTap: enabled ? onTap : null,
+        onTap: onTap,
         semanticLabel: semanticLabel,
-        pressedScale: 0.92,
+        pressedScale: 0.94,
         child: Container(
-          width: size,
-          height: size,
+          width: width,
+          height: height,
           decoration: BoxDecoration(
-            color: primary ? colors.accent : colors.surfaceStrong,
-            shape: BoxShape.circle,
-            border: primary ? null : Border.all(color: colors.border),
+            color: colors.surfaceStrong,
+            borderRadius: BorderRadius.circular(l.dp(20)),
+            border: Border.all(color: colors.borderStrong, width: l.dp(2)),
           ),
           alignment: Alignment.center,
           child: AppIcon(
-            asset,
-            size: primary ? 32 : 26,
-            color: primary ? colors.accentInk : colors.ink,
+            iconAsset,
+            size: l.dp(28),
+            color: onTap == null ? colors.inkDim : colors.ink,
           ),
         ),
       ),
@@ -756,73 +829,86 @@ class _TrackRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
-    final color = isCurrent ? colors.accent : colors.ink;
-    return Material(
-      color: isCurrent ? colors.accentSoft : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+    final l = context.layout;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: 'Play ${track.name}',
+      pressedScale: 0.985,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: l.dp(96)),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: l.dp(16),
+            vertical: l.dp(10),
+          ),
+          decoration: BoxDecoration(
+            color: isCurrent ? colors.accentSoft : Colors.transparent,
+            borderRadius: BorderRadius.circular(l.dp(19)),
+            border: Border.all(
+              color: isCurrent ? colors.accent : Colors.transparent,
+              width: l.dp(2.5),
+            ),
+          ),
           child: Row(
             children: [
               SizedBox(
-                width: 28,
+                width: l.dp(44),
                 child: Text(
                   track.displayIndex,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isCurrent ? colors.accent : colors.inkFaint,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: l.sp(22),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
+                    color: isCurrent ? colors.accent : colors.inkDim,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: l.dp(8)),
               Expanded(
                 child: Text(
                   track.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: color,
-                    fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w400,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: l.sp(28),
+                    fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
+                    fontVariations: [
+                      FontVariation('wght', isCurrent ? 800 : 600),
+                    ],
+                    height: 1.15,
+                    color: isCurrent ? colors.accent : colors.ink,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              if (isCurrent) ...[
+                SizedBox(width: l.dp(10)),
+                isPlaying
+                    ? MiniEqualizer(size: l.dp(20), color: colors.accent)
+                    : AppIcon(
+                        'assets/icons/play.svg',
+                        size: l.dp(18),
+                        color: colors.accent,
+                      ),
+              ],
+              SizedBox(width: l.dp(12)),
               Text(
-                _formatDuration(track.duration),
-                style: theme.textTheme.bodySmall?.copyWith(
+                formatDuration(track.duration),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(22),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   color: isCurrent ? colors.accent : colors.inkMuted,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              if (isCurrent) ...[
-                const SizedBox(width: 8),
-                AppIcon(
-                  isPlaying
-                      ? 'assets/icons/volume-2.svg'
-                      : 'assets/icons/play.svg',
-                  size: 14,
-                  color: colors.accent,
-                ),
-              ],
             ],
           ),
         ),
       ),
     );
   }
-}
-
-String _formatDuration(Duration duration) {
-  final totalSeconds = duration.inSeconds;
-  final minutes = totalSeconds ~/ 60;
-  final seconds = totalSeconds % 60;
-  final hours = minutes ~/ 60;
-  final remainingMinutes = minutes % 60;
-  String two(int value) => value.toString().padLeft(2, '0');
-  if (hours > 0) {
-    return '$hours:${two(remainingMinutes)}:${two(seconds)}';
-  }
-  return '$minutes:${two(seconds)}';
 }

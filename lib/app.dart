@@ -11,7 +11,8 @@ import 'features/home/system_controller.dart';
 import 'features/jellyfin/jellyfin_dashboard_screen.dart';
 import 'features/jellyfin/jellyfin_playback_controller.dart';
 import 'features/settings/jellyfin_controller.dart';
-import 'features/settings/settings_screen.dart';
+import 'features/settings/jellyfin_detail_screen.dart';
+import 'features/settings/settings_hub_screen.dart';
 import 'features/settings/update_controller.dart';
 
 class CarDashJellyfinApp extends StatefulWidget {
@@ -57,8 +58,7 @@ class _CarDashJellyfinAppState extends State<CarDashJellyfinApp>
         context.read<JellyfinPlaybackController>().onAppResumed();
       case AppLifecycleState.inactive:
         // The system volume panel and permission dialogs can make the activity
-        // inactive without hiding it. Keep polling so the volume ring stays in
-        // sync while that panel is open.
+        // inactive without hiding it. Keep polling so the volume stays in sync.
         break;
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
@@ -108,23 +108,44 @@ class _CarDashJellyfinAppState extends State<CarDashJellyfinApp>
   }
 }
 
-/// Dashboard once Jellyfin is paired; the trimmed Settings screen (with the
-/// URL field already visible) until then.
-class _AppHome extends StatelessWidget {
+/// Dashboard once Jellyfin is paired; otherwise the Settings Hub. On first run
+/// the Jellyfin detail opens automatically so the URL field is immediately
+/// visible.
+class _AppHome extends StatefulWidget {
   const _AppHome();
+
+  @override
+  State<_AppHome> createState() => _AppHomeState();
+}
+
+class _AppHomeState extends State<_AppHome> {
+  bool _openedFirstRunSetup = false;
 
   @override
   Widget build(BuildContext context) {
     final jellyfin = context.watch<JellyfinController>();
     final playback = context.read<JellyfinPlaybackController>();
     if (!jellyfin.configured) {
-      return SettingsScreen(playback: playback);
+      if (!jellyfin.hasServerUrl && !_openedFirstRunSetup) {
+        _openedFirstRunSetup = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          final controller = context.read<JellyfinController>();
+          if (controller.configured || controller.hasServerUrl) return;
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const JellyfinDetailScreen(),
+            ),
+          );
+        });
+      }
+      return SettingsHubScreen(playback: playback);
     }
     return JellyfinDashboardScreen(
       onOpenSettings: () {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => SettingsScreen(playback: playback),
+            builder: (_) => SettingsHubScreen(playback: playback),
           ),
         );
       },

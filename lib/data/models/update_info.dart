@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// The latest published Gogs release relevant to the update check.
+/// The latest published GitHub release relevant to the update check.
 @immutable
 class UpdateInstallResult {
   const UpdateInstallResult({

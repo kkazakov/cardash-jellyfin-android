@@ -5,15 +5,24 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/layout_scale.dart';
+import '../../core/widgets/album_artwork.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../core/widgets/cockpit_button.dart';
+import '../../core/widgets/cockpit_panel.dart';
+import '../../core/widgets/mini_equalizer.dart';
 import '../../core/widgets/pressable.dart';
+import '../../core/widgets/status_ribbon.dart';
 import '../../data/models/jellyfin_library.dart';
+import '../../data/models/media_playback.dart';
 import '../../data/services/jellyfin_library_service.dart';
+import '../home/system_controller.dart';
 import '../settings/jellyfin_controller.dart';
+import '../settings/update_controller.dart';
+import 'duration_format.dart';
 import 'jellyfin_album_screen.dart';
 import 'jellyfin_dashboard_controller.dart';
 import 'jellyfin_playback_controller.dart';
-import 'widgets/jellyfin_status_strip.dart';
 
 class JellyfinDashboardScreen extends StatelessWidget {
   const JellyfinDashboardScreen({
@@ -22,13 +31,11 @@ class JellyfinDashboardScreen extends StatelessWidget {
     this.onOpenSettings,
   });
 
-  /// When set, the album page is pushed once the dashboard is mounted. Used
-  /// when Home is tapped while a Jellyfin album is already playing, so Back
-  /// from the album lands on Albums instead of Home.
+  /// When set, the album page is pushed once the dashboard is mounted.
   final JellyfinAlbum? openAlbum;
 
-  /// Opens the trimmed Settings screen. Null in widget tests and when the
-  /// dashboard is embedded without an app-level navigator.
+  /// Opens the Settings hub. Null in widget tests and when the dashboard is
+  /// embedded without an app-level navigator.
   final VoidCallback? onOpenSettings;
 
   @override
@@ -100,20 +107,21 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.layout;
     final theme = Theme.of(context);
     final dashboard = context.watch<JellyfinDashboardController>();
     final playback = context.watch<JellyfinPlaybackController>();
+    final system = context.watch<SystemController>();
     final jellyfin = context.watch<JellyfinController>();
     final library = context.read<JellyfinLibraryService>();
 
     final currentId = playback.currentAlbum?.id;
     final currentPlaying = playback.playing || playback.buffering;
     final headers = library.imageHeaders;
-
     String? imageFor(JellyfinAlbum album) =>
         library.imageUrl(album.id, album.imageTag)?.toString();
 
-    Widget favoritesBody(int columns) {
+    Widget favoritesBody() {
       final error = dashboard.favoritesError;
       if (error != null) {
         return _DashboardError(
@@ -128,37 +136,30 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
         return Center(
           child: Text(
             'No favorites',
-            style: theme.textTheme.bodyLarge?.copyWith(color: colors.inkMuted),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: l.sp(28),
+              fontWeight: FontWeight.w700,
+              fontVariations: const [FontVariation('wght', 700)],
+              color: colors.inkMuted,
+            ),
           ),
         );
       }
-      return GridView.builder(
-        padding: const EdgeInsets.only(bottom: 8),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 14,
-          childAspectRatio: 0.78,
+      return SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: l.dp(8)),
+        child: _AlbumGrid(
+          albums: dashboard.favorites,
+          imageFor: imageFor,
+          headers: headers,
+          currentAlbumId: currentId,
+          currentPlaying: currentPlaying,
+          onPlay: (album) => _openAlbum(context, dashboard, playback, album),
         ),
-        itemCount: dashboard.favorites.length,
-        itemBuilder: (context, index) {
-          final album = dashboard.favorites[index];
-          return _AlbumCard(
-            album: album,
-            imageUrl: imageFor(album),
-            headers: headers,
-            isCurrent: currentId == album.id,
-            isPlaying: currentPlaying && currentId == album.id,
-            onTap: () => _openAlbum(context, dashboard, playback, album),
-          );
-        },
       );
     }
 
-    Widget body(int columns) {
-      if (_tab == _JellyfinTab.favorites) {
-        return favoritesBody(columns);
-      }
+    Widget albumsBody() {
       if (dashboard.loading && !dashboard.hasLoaded) {
         return const Center(child: CircularProgressIndicator());
       }
@@ -169,14 +170,15 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
           onRetry: () => unawaited(dashboard.retry()),
         );
       }
-      return Column(
-        children: [
-          Expanded(
-            child: _AlbumSection(
+      return SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: l.dp(8)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _AlbumSection(
               title: 'Recently played',
               albums: dashboard.latestPlayed,
               emptyText: 'Nothing played yet.',
-              columns: columns,
               imageFor: imageFor,
               headers: headers,
               currentAlbumId: currentId,
@@ -184,14 +186,11 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
               onPlay: (album) =>
                   _openAlbum(context, dashboard, playback, album),
             ),
-          ),
-          const SizedBox(height: 6),
-          Expanded(
-            child: _AlbumSection(
+            SizedBox(height: l.dp(16)),
+            _AlbumSection(
               title: 'Recently added',
               albums: dashboard.latestAdded,
               emptyText: 'No albums added yet.',
-              columns: columns,
               imageFor: imageFor,
               headers: headers,
               currentAlbumId: currentId,
@@ -199,19 +198,14 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
               onPlay: (album) =>
                   _openAlbum(context, dashboard, playback, album),
             ),
-          ),
-          const SizedBox(height: 6),
-          Expanded(
-            child: _AlbumSection(
+            SizedBox(height: l.dp(16)),
+            _AlbumSection(
               title: 'Random',
               albums: dashboard.random,
               emptyText: dashboard.hasGenres
                   ? 'No albums for the selected genres.'
                   : 'Choose up to 5 genres in Settings.',
-              columns: columns,
               error: dashboard.randomError,
-              shuffling: dashboard.randomLoading,
-              onShuffle: dashboard.hasGenres ? dashboard.shuffle : null,
               imageFor: imageFor,
               headers: headers,
               currentAlbumId: currentId,
@@ -224,18 +218,167 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
                 shuffleAfter: true,
               ),
             ),
+          ],
+        ),
+      );
+    }
+
+    Widget tabsRow() {
+      Widget tabItem({
+        required String label,
+        required _JellyfinTab value,
+        String? iconAsset,
+        bool enabled = true,
+      }) {
+        final isSelected = _tab == value;
+        final fg = !enabled
+            ? colors.inkDim
+            : isSelected
+            ? colors.accentInk
+            : colors.inkMuted;
+        final item = AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutCubic,
+          height: l.dp(62),
+          padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
+          decoration: BoxDecoration(
+            color: isSelected && enabled ? colors.accent : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
           ),
-        ],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (iconAsset != null) ...[
+                  AppIcon(iconAsset, size: l.dp(24), color: fg),
+                  SizedBox(width: l.dp(8)),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: l.sp(26),
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
+                    fontVariations: [
+                      FontVariation('wght', isSelected ? 800 : 700),
+                    ],
+                    height: 1.1,
+                    color: fg,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        if (!enabled) return item;
+        return Pressable(
+          onTap: () {
+            setState(() => _tab = value);
+            if (value == _JellyfinTab.favorites) {
+              unawaited(dashboard.loadFavorites());
+            }
+          },
+          semanticLabel: label,
+          pressedScale: 0.96,
+          child: item,
+        );
+      }
+
+      return SizedBox(
+        height: l.dp(72),
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: EdgeInsets.all(l.dp(5)),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: colors.borderStrong,
+                        width: l.dp(2),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        tabItem(label: 'Albums', value: _JellyfinTab.albums),
+                        SizedBox(width: l.dp(4)),
+                        tabItem(
+                          label: 'Favorites',
+                          value: _JellyfinTab.favorites,
+                          iconAsset: 'assets/icons/heart.svg',
+                        ),
+                        SizedBox(width: l.dp(4)),
+                        Container(
+                          height: l.dp(62),
+                          padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: colors.borderStrong.withValues(alpha: 0.5),
+                              width: l.dp(1.5),
+                            ),
+                          ),
+                          child: Text(
+                            'Artists',
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: l.sp(26),
+                              fontWeight: FontWeight.w700,
+                              fontVariations: const [
+                                FontVariation('wght', 700),
+                              ],
+                              color: colors.inkDim,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: l.dp(12)),
+            CockpitButton(
+              label: dashboard.randomLoading ? 'Shuffling…' : 'Shuffle',
+              iconAsset: 'assets/icons/refresh-cw.svg',
+              variant: CockpitButtonVariant.raised,
+              height: l.dp(72),
+              fontSize: l.sp(24),
+              iconSize: l.dp(24),
+              padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
+              semanticLabel: 'Shuffle random albums',
+              enabled:
+                  dashboard.hasGenres &&
+                  dashboard.error == null &&
+                  !dashboard.randomLoading,
+              onTap: dashboard.hasGenres && dashboard.error == null
+                  ? () => unawaited(dashboard.shuffle())
+                  : null,
+            ),
+          ],
+        ),
       );
     }
 
     return Scaffold(
       backgroundColor: colors.canvas,
-      body: Container(
+      body: DecoratedBox(
         decoration: homeBackground(colors, theme.brightness),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(36, 22, 36, 16),
+            padding: EdgeInsets.symmetric(
+              horizontal: l.outerHorizontal,
+              vertical: l.outerVertical,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -243,22 +386,35 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
                   serverName: jellyfin.serverName,
                   onOpenSettings: widget.onOpenSettings,
                 ),
-                const SizedBox(height: 10),
-                _DashboardTabs(
-                  selected: _tab,
-                  onSelect: (tab) {
-                    setState(() => _tab = tab);
-                    if (tab == _JellyfinTab.favorites) {
-                      unawaited(dashboard.loadFavorites());
-                    }
-                  },
-                ),
-                const SizedBox(height: 10),
+                SizedBox(height: l.gap),
                 Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return body(_columnsFor(constraints.maxWidth));
-                    },
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        width: l.playerWidth,
+                        child: _NowPlayingDeck(
+                          playback: playback,
+                          system: system,
+                          library: library,
+                        ),
+                      ),
+                      SizedBox(width: l.dp(16)),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            tabsRow(),
+                            SizedBox(height: l.dp(12)),
+                            Expanded(
+                              child: _tab == _JellyfinTab.favorites
+                                  ? favoritesBody()
+                                  : albumsBody(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -267,14 +423,6 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
         ),
       ),
     );
-  }
-
-  static const _rowGap = 12.0;
-  static const _minSixColumnWidth = 160.0;
-
-  int _columnsFor(double width) {
-    final sixColumnWidth = (width - _rowGap * 5) / 6;
-    return sixColumnWidth >= _minSixColumnWidth ? 6 : 5;
   }
 
   void _openAlbum(
@@ -315,111 +463,622 @@ class _DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final colors = context.colors;
+    final l = context.layout;
     final name = serverName?.trim();
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Jellyfin', style: theme.textTheme.headlineLarge),
-              const SizedBox(height: 2),
-              Text(
-                name == null || name.isEmpty
-                    ? 'Music library'
-                    : 'Music library · $name',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.inkMuted,
+    return SizedBox(
+      height: l.headerHeight,
+      child: Row(
+        children: [
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  'Jellyfin',
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: l.sp(46),
+                    fontWeight: FontWeight.w800,
+                    fontVariations: const [FontVariation('wght', 800)],
+                    height: 1.04,
+                    letterSpacing: l.sp(-1.2),
+                    color: colors.ink,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        const JellyfinStatusStrip(),
-        if (onOpenSettings != null) ...[
-          const SizedBox(width: 2),
-          Pressable(
-            onTap: onOpenSettings,
-            semanticLabel: 'Open settings',
-            pressedScale: 0.92,
-            child: Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: colors.surfaceStrong,
-                shape: BoxShape.circle,
-                border: Border.all(color: colors.border),
-              ),
-              alignment: Alignment.center,
-              child: AppIcon(
-                'assets/icons/settings.svg',
-                size: 21,
-                color: colors.ink,
-              ),
+                SizedBox(width: l.dp(14)),
+                Flexible(
+                  child: Text(
+                    name == null || name.isEmpty
+                        ? 'Music library'
+                        : 'Music library · $name',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: l.sp(22),
+                      fontWeight: FontWeight.w600,
+                      fontVariations: const [FontVariation('wght', 600)],
+                      height: 1.15,
+                      color: colors.inkMuted,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+          const StatusRibbon(),
+          if (onOpenSettings != null) ...[
+            SizedBox(width: l.dp(12)),
+            _SettingsButton(onTap: onOpenSettings!),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
 
-class _DashboardTabs extends StatelessWidget {
-  const _DashboardTabs({required this.selected, required this.onSelect});
+class _SettingsButton extends StatelessWidget {
+  const _SettingsButton({required this.onTap});
 
-  final _JellyfinTab selected;
-  final ValueChanged<_JellyfinTab> onSelect;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final colors = context.colors;
-
-    Widget tab(String label, _JellyfinTab value) {
-      final isSelected = selected == value;
-      return Pressable(
-        onTap: () => onSelect(value),
-        semanticLabel: label,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    final l = context.layout;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final update = context.watch<UpdateController>();
+    final showDot = update.updateAvailable;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: 'Open settings',
+      pressedScale: 0.96,
+      child: SizedBox(
+        height: l.ribbonHeight,
+        child: Stack(
+          clipBehavior: Clip.none,
           children: [
-            Text(
-              label,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: isSelected ? colors.ink : colors.inkMuted,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            Container(
+              height: l.ribbonHeight,
+              padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.alphaBlend(
+                      Colors.white.withValues(alpha: isDark ? 0.07 : 0.12),
+                      colors.surfaceStrong,
+                    ),
+                    colors.surfaceStrong,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(l.dp(26)),
+                border: Border.all(
+                  color: colors.borderBright,
+                  width: l.dp(2.5),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.shadow.withValues(
+                      alpha: isDark ? 0.34 : 0.10,
+                    ),
+                    blurRadius: l.dp(16),
+                    offset: Offset(0, l.dp(5)),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppIcon(
+                    'assets/icons/settings.svg',
+                    size: l.dp(34),
+                    color: colors.ink,
+                  ),
+                  SizedBox(width: l.dp(10)),
+                  Text(
+                    'Settings',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: l.sp(28),
+                      fontWeight: FontWeight.w800,
+                      fontVariations: const [FontVariation('wght', 800)],
+                      height: 1.1,
+                      color: colors.ink,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Container(
-              width: 38,
-              height: 2,
-              decoration: BoxDecoration(
-                color: isSelected ? colors.accent : Colors.transparent,
-                borderRadius: BorderRadius.circular(2),
+            if (showDot)
+              Positioned(
+                right: l.dp(10),
+                top: l.dp(8),
+                child: Container(
+                  key: const ValueKey('settings-update-dot'),
+                  width: l.dp(18),
+                  height: l.dp(18),
+                  decoration: BoxDecoration(
+                    color: colors.warning,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: colors.surfaceStrong,
+                      width: l.dp(2),
+                    ),
+                  ),
+                ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NowPlayingDeck extends StatefulWidget {
+  const _NowPlayingDeck({
+    required this.playback,
+    required this.system,
+    required this.library,
+  });
+
+  final JellyfinPlaybackController playback;
+  final SystemController system;
+  final JellyfinLibraryService library;
+
+  @override
+  State<_NowPlayingDeck> createState() => _NowPlayingDeckState();
+}
+
+class _NowPlayingDeckState extends State<_NowPlayingDeck> {
+  double? _seekDragMs;
+  double? _volumeDrag;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l = context.layout;
+    final playback = widget.playback;
+    final system = widget.system;
+    final library = widget.library;
+
+    final currentAlbum = playback.currentAlbum;
+    final active = playback.isActive || currentAlbum != null;
+    final playing = playback.playing;
+    final currentItem = playback.currentItem;
+    final title = active
+        ? (currentItem?.title ??
+              playback.snapshot.title ??
+              'Starting playback…')
+        : 'Nothing playing';
+    final artist = active
+        ? (currentItem?.artist ??
+              playback.snapshot.artist ??
+              currentItem?.album)
+        : null;
+    final albumName = active
+        ? (playback.nowPlayingAlbum ?? currentAlbum?.name)
+        : null;
+    final subtitleParts = <String>[
+      if (artist != null && artist.trim().isNotEmpty) artist.trim(),
+      if (albumName != null &&
+          albumName.trim().isNotEmpty &&
+          albumName.trim() != artist?.trim())
+        albumName.trim(),
+    ];
+    final subtitle = subtitleParts.isEmpty
+        ? 'Pick an album to start'
+        : subtitleParts.join(' · ');
+
+    final media = active ? playback.mediaPlayback : const MediaPlayback();
+    final durationMs = media.durationMs > 0
+        ? media.durationMs
+        : (currentItem?.durationMs ?? 0);
+    final rawPosition = (_seekDragMs ?? media.positionMs.toDouble()).clamp(
+      0.0,
+      durationMs > 0 ? durationMs.toDouble() : 1.0,
+    );
+    final position = Duration(milliseconds: rawPosition.round());
+    final total = Duration(milliseconds: durationMs);
+    final canSeek = active && durationMs > 0;
+
+    final imageUrl = currentAlbum == null
+        ? null
+        : library
+              .imageUrl(currentAlbum.id, currentAlbum.imageTag, maxHeight: 600)
+              ?.toString();
+    final headers = library.imageHeaders;
+
+    final volume = system.volume;
+    final maxVolume = volume.max <= 0 ? 15 : volume.max;
+    final minVolume = volume.min.clamp(0, maxVolume);
+    final controlMax = maxVolume <= minVolume ? minVolume + 1 : maxVolume;
+    final dragVolume = _volumeDrag;
+    final effectiveIndex = (dragVolume ?? volume.index.toDouble()).clamp(
+      0.0,
+      controlMax.toDouble(),
+    );
+    final displayPercent = controlMax <= 0
+        ? 0
+        : ((effectiveIndex / controlMax) * 100).round();
+    final percentLabel =
+        '$displayPercent%${dragVolume == null && system.volumeUnconfirmed ? '?' : ''}';
+    final volumeLocked = system.isVolumeFixed;
+
+    Widget transport({
+      required String asset,
+      required String semanticLabel,
+      required bool enabled,
+      required bool primary,
+      required VoidCallback onTap,
+    }) {
+      final size = l.dp(primary ? 88 : 66);
+      final fill = primary ? colors.accent : colors.surfaceStrong;
+      final fg = primary ? colors.accentInk : colors.ink;
+      final button = Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: fill,
+          border: Border.all(
+            color: primary ? colors.accent : colors.borderStrong,
+            width: l.dp(2),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: colors.shadow.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? 0.3
+                    : 0.1,
+              ),
+              blurRadius: l.dp(12),
+              offset: Offset(0, l.dp(4)),
             ),
           ],
+        ),
+        alignment: Alignment.center,
+        child: playback.loading && primary
+            ? SizedBox(
+                width: l.dp(30),
+                height: l.dp(30),
+                child: CircularProgressIndicator(strokeWidth: 3, color: fg),
+              )
+            : AppIcon(asset, size: l.dp(primary ? 38 : 28), color: fg),
+      );
+      return Opacity(
+        opacity: enabled ? 1 : 0.38,
+        child: Pressable(
+          onTap: enabled ? onTap : null,
+          semanticLabel: semanticLabel,
+          pressedScale: 0.93,
+          child: button,
         ),
       );
     }
 
-    return Row(
-      children: [
-        tab('Albums', _JellyfinTab.albums),
-        const SizedBox(width: 28),
-        tab('Favorites', _JellyfinTab.favorites),
-        const SizedBox(width: 28),
-        Text(
-          'Artists',
-          style: theme.textTheme.titleMedium?.copyWith(color: colors.inkFaint),
+    Widget squareStep({
+      required String iconAsset,
+      required String semanticLabel,
+      required VoidCallback? onTap,
+    }) {
+      final size = l.dp(64);
+      return Opacity(
+        opacity: onTap == null ? 0.38 : 1,
+        child: Pressable(
+          onTap: onTap,
+          semanticLabel: semanticLabel,
+          pressedScale: 0.94,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: colors.surfaceStrong,
+              borderRadius: BorderRadius.circular(l.dp(20)),
+              border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+            ),
+            alignment: Alignment.center,
+            child: AppIcon(iconAsset, size: l.dp(28), color: colors.ink),
+          ),
         ),
-      ],
+      );
+    }
+
+    return CockpitPanel(
+      padding: EdgeInsets.all(l.dp(20)),
+      radius: 30,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final side = math.min(
+                  math.min(constraints.maxWidth, constraints.maxHeight),
+                  l.dp(270),
+                );
+                return Center(
+                  child: SizedBox(
+                    width: side,
+                    height: side,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        AlbumArtwork(
+                          seed: currentAlbum?.id ?? 'idle',
+                          imageUrl: imageUrl,
+                          headers: headers,
+                          radius: l.dp(24),
+                          borderColor: active
+                              ? colors.accent
+                              : colors.borderStrong,
+                          borderWidth: l.dp(2),
+                          iconSize: l.dp(54),
+                        ),
+                        if (active)
+                          Positioned(
+                            left: l.dp(12),
+                            top: l.dp(12),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: l.dp(14),
+                                vertical: l.dp(6),
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.surface.withValues(alpha: 0.86),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: colors.accent.withValues(alpha: 0.55),
+                                  width: l.dp(1.5),
+                                ),
+                              ),
+                              child: Text(
+                                playing ? 'Now playing' : 'Paused',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: l.sp(17),
+                                  fontWeight: FontWeight.w800,
+                                  fontVariations: const [
+                                    FontVariation('wght', 800),
+                                  ],
+                                  color: colors.ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (active && playing)
+                          Positioned(
+                            right: l.dp(12),
+                            bottom: l.dp(12),
+                            child: Container(
+                              width: l.dp(46),
+                              height: l.dp(46),
+                              decoration: BoxDecoration(
+                                color: colors.accent,
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: AppIcon(
+                                'assets/icons/volume-2.svg',
+                                size: l.dp(24),
+                                color: colors.accentInk,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          SizedBox(height: l.dp(12)),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: l.sp(33),
+              fontWeight: FontWeight.w800,
+              fontVariations: const [FontVariation('wght', 800)],
+              height: 1.1,
+              letterSpacing: l.sp(-0.5),
+              color: colors.ink,
+            ),
+          ),
+          SizedBox(height: l.dp(2)),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: l.sp(22),
+              fontWeight: FontWeight.w600,
+              fontVariations: const [FontVariation('wght', 600)],
+              height: 1.2,
+              color: colors.inkMuted,
+            ),
+          ),
+          SizedBox(height: l.dp(6)),
+          Row(
+            children: [
+              Text(
+                formatDuration(position),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(18),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  color: colors.inkMuted,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Expanded(
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: l.dp(11),
+                    activeTrackColor: colors.accent,
+                    inactiveTrackColor: colors.border,
+                    thumbColor: colors.accent,
+                    overlayColor: colors.accent.withValues(alpha: 0.14),
+                    thumbShape: RoundSliderThumbShape(
+                      enabledThumbRadius: l.dp(12),
+                    ),
+                    overlayShape: RoundSliderOverlayShape(
+                      overlayRadius: l.dp(20),
+                    ),
+                  ),
+                  child: Slider(
+                    min: 0,
+                    max: durationMs > 0 ? durationMs.toDouble() : 1,
+                    value: durationMs > 0 ? rawPosition : 0,
+                    onChanged: canSeek
+                        ? (value) => setState(() => _seekDragMs = value)
+                        : null,
+                    onChangeEnd: canSeek
+                        ? (value) {
+                            setState(() => _seekDragMs = null);
+                            unawaited(
+                              playback.seek(
+                                Duration(milliseconds: value.round()),
+                              ),
+                            );
+                          }
+                        : null,
+                  ),
+                ),
+              ),
+              Text(
+                formatDuration(total),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(18),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  color: colors.inkMuted,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: l.dp(2)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              transport(
+                asset: 'assets/icons/skip-back.svg',
+                semanticLabel: 'Previous track',
+                enabled: active && playback.canGoPrevious && !playback.loading,
+                primary: false,
+                onTap: () => unawaited(playback.previous()),
+              ),
+              SizedBox(width: l.dp(18)),
+              transport(
+                asset: playing
+                    ? 'assets/icons/pause.svg'
+                    : 'assets/icons/play.svg',
+                semanticLabel: playing ? 'Pause music' : 'Play music',
+                enabled: active && !playback.loading,
+                primary: true,
+                onTap: () => unawaited(playback.toggle()),
+              ),
+              SizedBox(width: l.dp(18)),
+              transport(
+                asset: 'assets/icons/skip-forward.svg',
+                semanticLabel: 'Next track',
+                enabled: active && playback.canGoNext && !playback.loading,
+                primary: false,
+                onTap: () => unawaited(playback.next()),
+              ),
+            ],
+          ),
+          SizedBox(height: l.dp(12)),
+          Row(
+            children: [
+              Text(
+                'Volume',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(19),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
+                  color: colors.inkMuted,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                percentLabel,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(24),
+                  fontWeight: FontWeight.w800,
+                  fontVariations: const [FontVariation('wght', 800)],
+                  color: colors.ink,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: l.dp(4)),
+          Row(
+            children: [
+              squareStep(
+                iconAsset: 'assets/icons/minus.svg',
+                semanticLabel: 'Volume down',
+                onTap: volumeLocked
+                    ? null
+                    : () => unawaited(system.adjustVolume(-1)),
+              ),
+              SizedBox(width: l.dp(8)),
+              Expanded(
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: l.dp(10),
+                    activeTrackColor: colors.accent,
+                    inactiveTrackColor: colors.border,
+                    thumbColor: colors.accent,
+                    overlayColor: colors.accent.withValues(alpha: 0.14),
+                    thumbShape: RoundSliderThumbShape(
+                      enabledThumbRadius: l.dp(12),
+                    ),
+                    overlayShape: RoundSliderOverlayShape(
+                      overlayRadius: l.dp(18),
+                    ),
+                  ),
+                  child: Slider(
+                    min: 0,
+                    max: controlMax.toDouble(),
+                    value: effectiveIndex,
+                    onChanged: volumeLocked
+                        ? null
+                        : (value) => setState(() => _volumeDrag = value),
+                    onChangeEnd: volumeLocked
+                        ? null
+                        : (value) {
+                            setState(() => _volumeDrag = null);
+                            unawaited(system.setVolume(value.round()));
+                          },
+                  ),
+                ),
+              ),
+              SizedBox(width: l.dp(8)),
+              squareStep(
+                iconAsset: 'assets/icons/plus.svg',
+                semanticLabel: 'Volume up',
+                onTap: volumeLocked
+                    ? null
+                    : () => unawaited(system.adjustVolume(1)),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -429,111 +1088,141 @@ class _AlbumSection extends StatelessWidget {
     required this.title,
     required this.albums,
     required this.emptyText,
-    required this.columns,
     required this.imageFor,
     required this.headers,
     required this.currentAlbumId,
     required this.currentPlaying,
     required this.onPlay,
     this.error,
-    this.shuffling = false,
-    this.onShuffle,
   });
 
   final String title;
   final List<JellyfinAlbum> albums;
   final String emptyText;
-  final int columns;
   final String? Function(JellyfinAlbum album) imageFor;
   final Map<String, String> headers;
   final String? currentAlbumId;
   final bool currentPlaying;
   final ValueChanged<JellyfinAlbum> onPlay;
   final String? error;
-  final bool shuffling;
-  final Future<void> Function()? onShuffle;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final colors = context.colors;
+    final l = context.layout;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: colors.ink,
-                fontWeight: FontWeight.w700,
+        Text(
+          title,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: l.sp(30),
+            fontWeight: FontWeight.w800,
+            fontVariations: const [FontVariation('wght', 800)],
+            height: 1.1,
+            letterSpacing: l.sp(-0.4),
+            color: colors.ink,
+          ),
+        ),
+        SizedBox(height: l.dp(10)),
+        if (error != null)
+          SizedBox(
+            height: l.dp(96),
+            child: Center(
+              child: Text(
+                error!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(20),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
+                  color: colors.danger,
+                ),
               ),
             ),
-            if (onShuffle != null) ...[
-              const Spacer(),
-              _ShuffleButton(
-                loading: shuffling,
-                onTap: () => unawaited(onShuffle!()),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 6),
-        Expanded(
-          child: error != null
-              ? Center(
-                  child: Text(
-                    error!,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.danger,
-                    ),
-                  ),
-                )
-              : albums.isEmpty
-              ? Center(
-                  child: Text(
-                    emptyText,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.inkMuted,
-                    ),
-                  ),
-                )
-              : LayoutBuilder(
-                  builder: (context, constraints) {
-                    const gap = 12.0;
-                    final width = math.max(
-                      0.0,
-                      (constraints.maxWidth - gap * (columns - 1)) / columns,
-                    );
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < columns; i++) ...[
-                          if (i > 0) const SizedBox(width: gap),
-                          SizedBox(
-                            width: width,
-                            child: i < albums.length
-                                ? _AlbumCard(
-                                    album: albums[i],
-                                    imageUrl: imageFor(albums[i]),
-                                    headers: headers,
-                                    isCurrent: currentAlbumId == albums[i].id,
-                                    isPlaying:
-                                        currentPlaying &&
-                                        currentAlbumId == albums[i].id,
-                                    onTap: () => onPlay(albums[i]),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                        ],
-                      ],
-                    );
-                  },
+          )
+        else if (albums.isEmpty)
+          SizedBox(
+            height: l.dp(96),
+            child: Center(
+              child: Text(
+                emptyText,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(20),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
+                  color: colors.inkMuted,
                 ),
-        ),
+              ),
+            ),
+          )
+        else
+          _AlbumGrid(
+            albums: albums,
+            imageFor: imageFor,
+            headers: headers,
+            currentAlbumId: currentAlbumId,
+            currentPlaying: currentPlaying,
+            onPlay: onPlay,
+          ),
       ],
+    );
+  }
+}
+
+class _AlbumGrid extends StatelessWidget {
+  const _AlbumGrid({
+    required this.albums,
+    required this.imageFor,
+    required this.headers,
+    required this.currentAlbumId,
+    required this.currentPlaying,
+    required this.onPlay,
+  });
+
+  final List<JellyfinAlbum> albums;
+  final String? Function(JellyfinAlbum album) imageFor;
+  final Map<String, String> headers;
+  final String? currentAlbumId;
+  final bool currentPlaying;
+  final ValueChanged<JellyfinAlbum> onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.layout;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = l.dp(14);
+        final cover = math.max(0.0, (constraints.maxWidth - gap * 2) / 3);
+        final itemHeight = cover + l.dp(64);
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            crossAxisSpacing: gap,
+            mainAxisSpacing: gap,
+            mainAxisExtent: itemHeight,
+          ),
+          itemCount: albums.length,
+          itemBuilder: (context, index) {
+            final album = albums[index];
+            return _AlbumCard(
+              album: album,
+              imageUrl: imageFor(album),
+              headers: headers,
+              isCurrent: currentAlbumId == album.id,
+              isPlaying: currentPlaying && currentAlbumId == album.id,
+              onTap: () => onPlay(album),
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -558,141 +1247,88 @@ class _AlbumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cover = math.max(
-          0.0,
-          math.min(constraints.maxWidth, constraints.maxHeight - 46),
-        );
-        final placeholder = ColoredBox(
-          color: colors.surfaceStrong,
-          child: Center(
-            child: AppIcon(
-              'assets/icons/headphones.svg',
-              size: 28,
-              color: colors.inkFaint,
-            ),
-          ),
-        );
-        return Pressable(
-          onTap: onTap,
-          semanticLabel: 'Open ${album.name}',
-          pressedScale: 0.97,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: cover,
-                height: cover,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(
-                    color: isCurrent ? colors.accent : colors.border,
-                    width: isCurrent ? 2 : 1,
-                  ),
+    final l = context.layout;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: 'Open ${album.name}',
+      pressedScale: 0.97,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(
+            aspectRatio: 1,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AlbumArtwork(
+                  seed: album.id,
+                  imageUrl: imageUrl,
+                  headers: headers,
+                  radius: l.dp(24),
+                  borderColor: isCurrent ? colors.accent : colors.border,
+                  borderWidth: l.dp(2),
+                  iconSize: l.dp(44),
                 ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (imageUrl == null)
-                      placeholder
-                    else
-                      Image.network(
-                        imageUrl!,
-                        headers: headers,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => placeholder,
-                      ),
-                    if (isCurrent)
-                      Align(
-                        alignment: Alignment.bottomRight,
-                        child: Container(
-                          width: 26,
-                          height: 26,
-                          margin: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: colors.canvas.withValues(alpha: 0.85),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: AppIcon(
-                              isPlaying
-                                  ? 'assets/icons/volume-2.svg'
-                                  : 'assets/icons/play.svg',
-                              size: 13,
-                              color: colors.accent,
-                            ),
-                          ),
+                if (isCurrent)
+                  Positioned(
+                    right: l.dp(10),
+                    bottom: l.dp(10),
+                    child: Container(
+                      width: l.dp(44),
+                      height: l.dp(44),
+                      decoration: BoxDecoration(
+                        color: colors.accent,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: colors.surface,
+                          width: l.dp(2),
                         ),
                       ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                album.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                album.artist.isEmpty ? 'Unknown artist' : album.artist,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.inkMuted,
-                ),
-              ),
-            ],
+                      alignment: Alignment.center,
+                      child: isPlaying
+                          ? MiniEqualizer(
+                              size: l.dp(22),
+                              color: colors.accentInk,
+                            )
+                          : AppIcon(
+                              'assets/icons/play.svg',
+                              size: l.dp(20),
+                              color: colors.accentInk,
+                            ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        );
-      },
-    );
-  }
-}
-
-class _ShuffleButton extends StatelessWidget {
-  const _ShuffleButton({required this.loading, required this.onTap});
-
-  final bool loading;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Pressable(
-      onTap: loading ? null : onTap,
-      semanticLabel: 'Shuffle random albums',
-      pressedScale: 0.9,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: colors.surfaceStrong,
-          shape: BoxShape.circle,
-          border: Border.all(color: colors.border),
-        ),
-        alignment: Alignment.center,
-        child: loading
-            ? SizedBox(
-                width: 14,
-                height: 14,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: colors.accent,
-                ),
-              )
-            : AppIcon(
-                'assets/icons/refresh-cw.svg',
-                size: 16,
-                color: colors.inkMuted,
-              ),
+          SizedBox(height: l.dp(8)),
+          Text(
+            album.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: l.sp(24),
+              fontWeight: FontWeight.w800,
+              fontVariations: const [FontVariation('wght', 800)],
+              height: 1.15,
+              color: colors.ink,
+            ),
+          ),
+          SizedBox(height: l.dp(2)),
+          Text(
+            album.artist.isEmpty ? 'Unknown artist' : album.artist,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: l.sp(20),
+              fontWeight: FontWeight.w600,
+              fontVariations: const [FontVariation('wght', 600)],
+              height: 1.2,
+              color: colors.inkMuted,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -707,7 +1343,7 @@ class _DashboardError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -715,13 +1351,22 @@ class _DashboardError extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(color: colors.inkMuted),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: l.sp(22),
+              fontWeight: FontWeight.w600,
+              fontVariations: const [FontVariation('wght', 600)],
+              color: colors.inkMuted,
+            ),
           ),
-          const SizedBox(height: 10),
-          TextButton(
-            onPressed: onRetry,
-            style: TextButton.styleFrom(foregroundColor: colors.accent),
-            child: const Text('Retry'),
+          SizedBox(height: l.dp(14)),
+          CockpitButton(
+            label: 'Retry',
+            variant: CockpitButtonVariant.raised,
+            height: l.dp(70),
+            fontSize: l.sp(24),
+            padding: EdgeInsets.symmetric(horizontal: l.dp(28)),
+            onTap: onRetry,
           ),
         ],
       ),

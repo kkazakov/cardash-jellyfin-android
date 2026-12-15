@@ -3,24 +3,30 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/layout_scale.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../core/widgets/cockpit_button.dart';
+import '../../core/widgets/overlay_sheet.dart';
+import '../../core/widgets/pressable.dart';
 import '../../data/models/jellyfin_library.dart';
 import '../../data/models/jellyfin_models.dart';
 import '../../data/services/jellyfin_library_service.dart';
+import 'settings_widgets.dart';
 
 Future<List<JellyfinGenreSelection>?> showJellyfinGenreDialog(
   BuildContext context, {
   required JellyfinLibraryService library,
   required List<JellyfinGenreSelection> selected,
 }) {
-  return showDialog<List<JellyfinGenreSelection>>(
-    context: context,
-    builder: (_) => JellyfinGenreDialog(library: library, selected: selected),
+  return showHorizonOverlay<List<JellyfinGenreSelection>>(
+    context,
+    (_) => JellyfinGenreDialog(library: library, selected: selected),
   );
 }
 
-/// Grouped multi-select for the Random row. At most five families; the server
-/// genre list is fetched each time so new tags appear after a library scan.
+/// Full-screen two-column genre family picker for the Random row. At most five
+/// families; the server genre list is fetched each time so new tags appear
+/// after a library scan.
 class JellyfinGenreDialog extends StatefulWidget {
   const JellyfinGenreDialog({
     super.key,
@@ -115,47 +121,109 @@ class _JellyfinGenreDialogState extends State<JellyfinGenreDialog> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
-    final screen = MediaQuery.sizeOf(context);
-    final width = (screen.width - 120).clamp(420.0, 680.0);
-    final height = (screen.height - 160).clamp(320.0, 500.0);
-
-    return AlertDialog(
-      title: Row(
-        children: [
-          Text('Random genres', style: theme.textTheme.titleLarge),
-          const Spacer(),
-          Text(
-            '${_selectedIds.length} / $_maxSelections',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: _selectedIds.length >= _maxSelections
-                  ? colors.accent
-                  : colors.inkMuted,
-            ),
+    final l = context.layout;
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(l.dp(34)),
+        border: Border.all(color: colors.borderStrong, width: l.dp(2.5)),
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: 0.4),
+            blurRadius: l.dp(30),
+            offset: Offset(0, l.dp(12)),
           ),
         ],
       ),
-      content: SizedBox(
-        width: width,
-        height: height,
-        child: _buildContent(context),
+      padding: EdgeInsets.all(l.dp(26)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Random genres',
+                      style: settingsTitleStyle(context, 42),
+                    ),
+                    SizedBox(height: l.dp(4)),
+                    Text(
+                      'Choose up to five genre families',
+                      style: settingsMutedStyle(context, 21),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: l.dp(16)),
+              Container(
+                height: l.dp(54),
+                padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+                decoration: BoxDecoration(
+                  color: _selectedIds.length >= _maxSelections
+                      ? colors.accentSoft
+                      : colors.surfaceLayer,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: _selectedIds.length >= _maxSelections
+                        ? colors.accent
+                        : colors.borderStrong,
+                    width: l.dp(2),
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${_selectedIds.length} / $_maxSelections',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: l.sp(24),
+                    fontWeight: FontWeight.w800,
+                    fontVariations: const [FontVariation('wght', 800)],
+                    color: _selectedIds.length >= _maxSelections
+                        ? colors.accent
+                        : colors.inkMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: l.dp(14)),
+          Expanded(child: _buildContent(context)),
+          SizedBox(height: l.dp(14)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              CockpitButton(
+                label: 'Cancel',
+                variant: CockpitButtonVariant.raised,
+                height: l.dp(64),
+                fontSize: l.sp(24),
+                padding: EdgeInsets.symmetric(horizontal: l.dp(28)),
+                onTap: () => Navigator.of(context).pop(),
+              ),
+              SizedBox(width: l.dp(12)),
+              CockpitButton(
+                label: 'Save',
+                height: l.dp(64),
+                fontSize: l.sp(24),
+                padding: EdgeInsets.symmetric(horizontal: l.dp(32)),
+                enabled: !_loading && _error == null,
+                onTap: _save,
+              ),
+            ],
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: _loading || _error != null ? null : _save,
-          child: const Text('Save'),
-        ),
-      ],
     );
   }
 
   Widget _buildContent(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -168,15 +236,15 @@ class _JellyfinGenreDialogState extends State<JellyfinGenreDialog> {
             Text(
               error,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.inkMuted,
-              ),
+              style: settingsMutedStyle(context, 22),
             ),
-            const SizedBox(height: 10),
-            TextButton(
-              onPressed: _load,
-              style: TextButton.styleFrom(foregroundColor: colors.accent),
-              child: const Text('Retry'),
+            SizedBox(height: l.dp(12)),
+            CockpitButton(
+              label: 'Retry',
+              variant: CockpitButtonVariant.raised,
+              height: l.dp(64),
+              fontSize: l.sp(24),
+              onTap: _load,
             ),
           ],
         ),
@@ -188,7 +256,7 @@ class _JellyfinGenreDialogState extends State<JellyfinGenreDialog> {
       return Center(
         child: Text(
           'No genres found in the music library.',
-          style: theme.textTheme.bodyMedium?.copyWith(color: colors.inkMuted),
+          style: settingsMutedStyle(context, 22),
         ),
       );
     }
@@ -210,64 +278,71 @@ class _JellyfinGenreDialogState extends State<JellyfinGenreDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (families.length > 12)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: TextField(
-              controller: _search,
-              onChanged: (value) => setState(() => _query = value),
-              style: theme.textTheme.bodyMedium,
-              decoration: InputDecoration(
-                hintText: 'Search genres',
-                isDense: true,
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.only(left: 2),
-                  child: SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: Center(
-                      child: AppIcon(
-                        'assets/icons/search.svg',
-                        size: 15,
-                        color: colors.inkFaint,
-                      ),
-                    ),
-                  ),
+        SizedBox(
+          height: l.dp(70),
+          child: TextField(
+            controller: _search,
+            onChanged: (value) => setState(() => _query = value),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: l.sp(23),
+              fontWeight: FontWeight.w600,
+              fontVariations: const [FontVariation('wght', 600)],
+              color: colors.ink,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Search genres',
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: l.dp(20),
+                vertical: l.dp(14),
+              ),
+              prefixIcon: Padding(
+                padding: EdgeInsets.only(left: l.dp(6)),
+                child: AppIcon(
+                  'assets/icons/search.svg',
+                  size: l.dp(26),
+                  color: colors.inkMuted,
                 ),
-                prefixIconConstraints: const BoxConstraints(
-                  minWidth: 34,
-                  minHeight: 34,
-                ),
+              ),
+              prefixIconConstraints: BoxConstraints(
+                minWidth: l.dp(48),
+                minHeight: l.dp(48),
               ),
             ),
           ),
-        if (atLimit)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Text(
-              'Deselect one to choose another.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.inkMuted,
-              ),
-            ),
+        ),
+        if (atLimit) ...[
+          SizedBox(height: l.dp(8)),
+          Text(
+            'Deselect one to choose another.',
+            style: settingsMutedStyle(context, 20),
           ),
+        ],
+        SizedBox(height: l.dp(12)),
         Expanded(
           child: visible.isEmpty
               ? Center(
                   child: Text(
                     'No genres match that search.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.inkMuted,
-                    ),
+                    style: settingsMutedStyle(context, 22),
                   ),
                 )
-              : ListView.builder(
+              : GridView.builder(
+                  padding: EdgeInsets.zero,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: l.dp(14),
+                    mainAxisSpacing: l.dp(14),
+                    mainAxisExtent: l.dp(96),
+                  ),
                   itemCount: visible.length,
                   itemBuilder: (context, index) {
                     final family = visible[index];
                     final selected = _selectedIds.contains(family.id);
                     final enabled = selected || !atLimit;
-                    return _GenreFamilyRow(
+                    return _GenreFamilyCard(
+                      key: ValueKey('genre-card-${family.id}'),
                       family: family,
                       selected: selected,
                       enabled: enabled,
@@ -281,8 +356,9 @@ class _JellyfinGenreDialogState extends State<JellyfinGenreDialog> {
   }
 }
 
-class _GenreFamilyRow extends StatelessWidget {
-  const _GenreFamilyRow({
+class _GenreFamilyCard extends StatelessWidget {
+  const _GenreFamilyCard({
+    super.key,
     required this.family,
     required this.selected,
     required this.enabled,
@@ -297,43 +373,77 @@ class _GenreFamilyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
     final count = family.rawCount;
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-        child: Row(
-          children: [
-            Checkbox(
-              value: selected,
-              onChanged: enabled ? (_) => onTap?.call() : null,
-              activeColor: colors.accent,
-              checkColor: colors.accentInk,
-              side: BorderSide(color: colors.border),
+    return Opacity(
+      opacity: enabled ? 1 : 0.42,
+      child: Pressable(
+        onTap: onTap,
+        semanticLabel: '${family.label}, $count genres',
+        pressedScale: 0.97,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.symmetric(horizontal: l.dp(20)),
+          decoration: BoxDecoration(
+            color: selected ? colors.accentSoft : colors.surfaceStrong,
+            borderRadius: BorderRadius.circular(l.dp(22)),
+            border: Border.all(
+              color: selected ? colors.accent : colors.borderStrong,
+              width: l.dp(selected ? 2.5 : 2),
             ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    family.label,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: enabled ? colors.ink : colors.inkFaint,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      family.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: l.sp(27),
+                        fontWeight: FontWeight.w800,
+                        fontVariations: const [FontVariation('wght', 800)],
+                        height: 1.1,
+                        color: colors.ink,
+                      ),
                     ),
-                  ),
-                  Text(
-                    '$count ${count == 1 ? 'genre' : 'genres'}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.inkMuted,
+                    SizedBox(height: l.dp(2)),
+                    Text(
+                      '$count ${count == 1 ? 'genre' : 'genres'}',
+                      style: settingsMutedStyle(context, 19),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+              SizedBox(width: l.dp(10)),
+              Container(
+                width: l.dp(40),
+                height: l.dp(40),
+                decoration: BoxDecoration(
+                  color: selected ? colors.accent : Colors.transparent,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected ? colors.accent : colors.borderStrong,
+                    width: l.dp(2.5),
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: selected
+                    ? AppIcon(
+                        'assets/icons/check.svg',
+                        size: l.dp(22),
+                        color: colors.accentInk,
+                      )
+                    : null,
+              ),
+            ],
+          ),
         ),
       ),
     );

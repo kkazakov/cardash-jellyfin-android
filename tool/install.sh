@@ -9,12 +9,23 @@ if [[ "$MODE" != "debug" && "$MODE" != "release" ]]; then
   exit 2
 fi
 
-export JAVA_HOME="${JAVA_HOME:-/tmp/cardash-tools/jdk-21.0.13+9}"
+DEFAULT_TOOLCHAIN="$HOME/.local/cardash-toolchain"
+if [[ -z "${JAVA_HOME:-}" ]]; then
+  for candidate in "$DEFAULT_TOOLCHAIN/jdk-21.0.13.1+2" /tmp/cardash-tools/jdk-21.0.13+9; do
+    if [[ -x "$candidate/bin/java" ]]; then JAVA_HOME="$candidate"; break; fi
+  done
+fi
+export JAVA_HOME
 if [[ ! -x "$JAVA_HOME/bin/java" ]]; then
   echo "JDK 21 not found at $JAVA_HOME" >&2
   exit 1
 fi
 
+if [[ -z "${ANDROID_HOME:-}" ]]; then
+  for candidate in "$DEFAULT_TOOLCHAIN/android-sdk" /tmp/cardash-tools/android-sdk; do
+    if [[ -d "$candidate" ]]; then ANDROID_HOME="$candidate"; break; fi
+  done
+fi
 SDK="${ANDROID_HOME:-/tmp/cardash-tools/android-sdk}"
 ADB="$SDK/platform-tools/adb"
 PACKAGE="com.wasp.cardash_jellyfin"

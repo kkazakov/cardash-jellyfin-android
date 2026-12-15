@@ -7,7 +7,7 @@ import '../../data/models/update_info.dart';
 import '../../data/services/native_bridge.dart';
 import '../../data/services/update_service.dart';
 
-/// Non-blocking update check against the public Gogs releases API.
+/// Non-blocking update check against the public GitHub releases API.
 class UpdateController extends ChangeNotifier {
   UpdateController(this._platform, {UpdateService? service})
     : _service = service ?? UpdateService();

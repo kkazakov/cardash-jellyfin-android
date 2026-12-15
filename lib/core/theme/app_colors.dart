@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'accent_choice.dart';
 
-/// Design tokens for CarDash Jellyfin.
-///
-/// The palette is deliberately warm-neutral with a configurable accent; the
-/// same token set is used by the light and dark themes so the whole app can
-/// cross-fade between them.
+/// CarDash Horizon design tokens: Deep Petrol dark and warm porcelain light.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -14,14 +10,18 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.canvasDeep,
     required this.surface,
     required this.surfaceStrong,
+    required this.surfaceLayer,
+    required this.border,
+    required this.borderStrong,
+    required this.borderBright,
     required this.ink,
     required this.inkMuted,
-    required this.inkFaint,
+    required this.inkDim,
     required this.accent,
     required this.accentInk,
     required this.accentSoft,
-    required this.border,
     required this.danger,
+    required this.dangerSoft,
     required this.warning,
     required this.shadow,
   });
@@ -30,32 +30,61 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color canvasDeep;
   final Color surface;
   final Color surfaceStrong;
+  final Color surfaceLayer;
+  final Color border;
+  final Color borderStrong;
+  final Color borderBright;
   final Color ink;
   final Color inkMuted;
-  final Color inkFaint;
+  final Color inkDim;
   final Color accent;
   final Color accentInk;
   final Color accentSoft;
-  final Color border;
   final Color danger;
+  final Color dangerSoft;
   final Color warning;
   final Color shadow;
 
+  static const dark = AppColors(
+    canvas: Color(0xFF0A0E11),
+    canvasDeep: Color(0xFF06090B),
+    surface: Color(0xFF12191F),
+    surfaceStrong: Color(0xFF18232B),
+    surfaceLayer: Color(0xFF1F2C36),
+    border: Color(0xFF24323C),
+    borderStrong: Color(0xFF3F5563),
+    borderBright: Color(0xFF557082),
+    ink: Color(0xFFF4F8F7),
+    inkMuted: Color(0xFFAEBDC6),
+    inkDim: Color(0xFF728591),
+    accent: Color(0xFF6BE8BE),
+    accentInk: Color(0xFF042119),
+    accentSoft: Color(0xFF103329),
+    danger: Color(0xFFFF7E70),
+    dangerSoft: Color(0x26FF7E70),
+    warning: Color(0xFFFFD166),
+    shadow: Color(0xFF000000),
+  );
+
   static const light = AppColors(
-    canvas: Color(0xFFF2F1EC),
-    canvasDeep: Color(0xFFE8E8E0),
-    surface: Color(0xFFFBFBF8),
+    canvas: Color(0xFFEDECE5),
+    canvasDeep: Color(0xFFE4E2D8),
+    surface: Color(0xFFF8F7F1),
     surfaceStrong: Color(0xFFFFFFFF),
-    ink: Color(0xFF131711),
-    inkMuted: Color(0xFF646A60),
-    inkFaint: Color(0xFF8B9188),
-    accent: Color(0xFF3E7A32),
+    surfaceLayer: Color(0xFFEFEEE7),
+    border: Color(0xFFD3D1C5),
+    borderStrong: Color(0xFFA3A79E),
+    borderBright: Color(0xFF6D7975),
+    ink: Color(0xFF0F1719),
+    inkMuted: Color(0xFF435357),
+    inkDim: Color(0xFF67777B),
+    accent: Color(0xFF11795B),
     accentInk: Color(0xFFFFFFFF),
-    accentSoft: Color(0xFFDCEAD4),
-    border: Color(0xFFDDDCD4),
-    danger: Color(0xFFA74736),
-    warning: Color(0xFFD89B00),
-    shadow: Color(0xFF141A12),
+    accentSoft: Color(0xFFD6ECE5),
+    danger: Color(0xFFB32B1D),
+    dangerSoft: Color(0x1FB32B1D),
+    warning: Color(0xFFC98A00),
+    shadow: Color(0xFF0F1719),
   );
 
   static AppColors lightFor(AccentChoice accent) {
@@ -69,50 +98,27 @@ class AppColors extends ThemeExtension<AppColors> {
   static AppColors darkFor(AccentChoice accent) {
     final tint = accent.darkAccent;
     return dark.copyWith(
-      // Keep the dark surfaces neutral and tint them toward the chosen accent.
-      // Without this the fixed green base shows through even when Blue is picked.
-      canvas: Color.alphaBlend(
-        tint.withValues(alpha: 0.11),
-        const Color(0xFF090B0D),
-      ),
+      // Subtle accent tint keeps the chosen accent visible in the dark chrome.
+      canvas: Color.alphaBlend(tint.withValues(alpha: 0.055), dark.canvas),
       canvasDeep: Color.alphaBlend(
-        tint.withValues(alpha: 0.07),
-        const Color(0xFF06080A),
-      ),
-      surface: Color.alphaBlend(
-        tint.withValues(alpha: 0.045),
-        const Color(0xFF14171A),
-      ),
-      surfaceStrong: Color.alphaBlend(
         tint.withValues(alpha: 0.035),
-        const Color(0xFF1A1E21),
+        dark.canvasDeep,
       ),
-      border: Color.alphaBlend(
-        tint.withValues(alpha: 0.10),
-        const Color(0xFF293033),
+      surface: Color.alphaBlend(tint.withValues(alpha: 0.035), dark.surface),
+      surfaceStrong: Color.alphaBlend(
+        tint.withValues(alpha: 0.03),
+        dark.surfaceStrong,
       ),
+      surfaceLayer: Color.alphaBlend(
+        tint.withValues(alpha: 0.035),
+        dark.surfaceLayer,
+      ),
+      border: Color.alphaBlend(tint.withValues(alpha: 0.08), dark.border),
       accent: accent.darkAccent,
       accentInk: accent.darkInk,
       accentSoft: accent.darkSoft,
     );
   }
-
-  static const dark = AppColors(
-    canvas: Color(0xFF0B0F0C),
-    canvasDeep: Color(0xFF070A08),
-    surface: Color(0xFF151A15),
-    surfaceStrong: Color(0xFF1B211A),
-    ink: Color(0xFFF1F3EC),
-    inkMuted: Color(0xFF9AA294),
-    inkFaint: Color(0xFF6F776C),
-    accent: Color(0xFF8BCB77),
-    accentInk: Color(0xFF0A1208),
-    accentSoft: Color(0xFF22321B),
-    border: Color(0xFF293026),
-    danger: Color(0xFFE08A76),
-    warning: Color(0xFFFFC928),
-    shadow: Color(0xFF000000),
-  );
 
   @override
   AppColors copyWith({
@@ -120,14 +126,18 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? canvasDeep,
     Color? surface,
     Color? surfaceStrong,
+    Color? surfaceLayer,
+    Color? border,
+    Color? borderStrong,
+    Color? borderBright,
     Color? ink,
     Color? inkMuted,
-    Color? inkFaint,
+    Color? inkDim,
     Color? accent,
     Color? accentInk,
     Color? accentSoft,
-    Color? border,
     Color? danger,
+    Color? dangerSoft,
     Color? warning,
     Color? shadow,
   }) {
@@ -136,14 +146,18 @@ class AppColors extends ThemeExtension<AppColors> {
       canvasDeep: canvasDeep ?? this.canvasDeep,
       surface: surface ?? this.surface,
       surfaceStrong: surfaceStrong ?? this.surfaceStrong,
+      surfaceLayer: surfaceLayer ?? this.surfaceLayer,
+      border: border ?? this.border,
+      borderStrong: borderStrong ?? this.borderStrong,
+      borderBright: borderBright ?? this.borderBright,
       ink: ink ?? this.ink,
       inkMuted: inkMuted ?? this.inkMuted,
-      inkFaint: inkFaint ?? this.inkFaint,
+      inkDim: inkDim ?? this.inkDim,
       accent: accent ?? this.accent,
       accentInk: accentInk ?? this.accentInk,
       accentSoft: accentSoft ?? this.accentSoft,
-      border: border ?? this.border,
       danger: danger ?? this.danger,
+      dangerSoft: dangerSoft ?? this.dangerSoft,
       warning: warning ?? this.warning,
       shadow: shadow ?? this.shadow,
     );
@@ -157,14 +171,18 @@ class AppColors extends ThemeExtension<AppColors> {
       canvasDeep: Color.lerp(canvasDeep, other.canvasDeep, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceStrong: Color.lerp(surfaceStrong, other.surfaceStrong, t)!,
+      surfaceLayer: Color.lerp(surfaceLayer, other.surfaceLayer, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
+      borderBright: Color.lerp(borderBright, other.borderBright, t)!,
       ink: Color.lerp(ink, other.ink, t)!,
       inkMuted: Color.lerp(inkMuted, other.inkMuted, t)!,
-      inkFaint: Color.lerp(inkFaint, other.inkFaint, t)!,
+      inkDim: Color.lerp(inkDim, other.inkDim, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
       accentInk: Color.lerp(accentInk, other.accentInk, t)!,
       accentSoft: Color.lerp(accentSoft, other.accentSoft, t)!,
-      border: Color.lerp(border, other.border, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
+      dangerSoft: Color.lerp(dangerSoft, other.dangerSoft, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       shadow: Color.lerp(shadow, other.shadow, t)!,
     );
@@ -175,17 +193,13 @@ extension AppColorsContext on BuildContext {
   AppColors get colors => Theme.of(this).extension<AppColors>()!;
 }
 
-/// A light accent wash used behind the home screen.
+/// Full-bleed background used by every screen.
 BoxDecoration homeBackground(AppColors colors, Brightness brightness) {
-  final isDark = brightness == Brightness.dark;
   return BoxDecoration(
     gradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: isDark
-          ? [colors.canvas, colors.canvasDeep, colors.canvas]
-          : [colors.canvas, const Color(0xFFF7F5EF), colors.canvasDeep],
-      stops: const [0.0, 0.55, 1.0],
+      colors: [colors.canvas, colors.canvasDeep],
     ),
   );
 }

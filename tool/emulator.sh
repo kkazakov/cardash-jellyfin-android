@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ -z "${ANDROID_HOME:-}" ]]; then
+  for candidate in "$HOME/.local/cardash-toolchain/android-sdk" /tmp/cardash-tools/android-sdk /opt/android-sdk; do
+    if [[ -d "$candidate" ]]; then ANDROID_HOME="$candidate"; break; fi
+  done
+fi
 SDK="${ANDROID_HOME:-/opt/android-sdk}"
 ADB="$SDK/platform-tools/adb"
 EMULATOR="$SDK/emulator/emulator"

@@ -39,6 +39,7 @@ class _PressableState extends State<Pressable> {
     return Semantics(
       button: canInteract,
       label: widget.semanticLabel,
+      excludeSemantics: widget.semanticLabel != null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: canInteract ? (_) => _setPressed(true) : null,
