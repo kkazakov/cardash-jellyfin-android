@@ -115,7 +115,8 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
     final jellyfin = context.watch<JellyfinController>();
     final library = context.read<JellyfinLibraryService>();
 
-    final currentId = playback.currentAlbum?.id;
+    final currentAlbum = playback.currentAlbum;
+    final currentId = currentAlbum?.id;
     final currentPlaying = playback.playing || playback.buffering;
     final headers = library.imageHeaders;
     String? imageFor(JellyfinAlbum album) =>
@@ -397,6 +398,15 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
                           playback: playback,
                           system: system,
                           library: library,
+                          onOpenAlbum: currentAlbum == null
+                              ? null
+                              : () => unawaited(
+                                  _openAlbumPage(
+                                    context,
+                                    dashboard,
+                                    currentAlbum,
+                                  ),
+                                ),
                         ),
                       ),
                       SizedBox(width: l.gap),
@@ -443,15 +453,21 @@ class _JellyfinDashboardBodyState extends State<_JellyfinDashboardBody> {
     } else {
       unawaited(started);
     }
-    unawaited(
-      Navigator.of(context)
-          .push(
-            MaterialPageRoute<void>(
-              builder: (_) => JellyfinAlbumScreen(album: album),
-            ),
-          )
-          .then((_) => dashboard.loadFavorites()),
+    unawaited(_openAlbumPage(context, dashboard, album));
+  }
+
+  Future<void> _openAlbumPage(
+    BuildContext context,
+    JellyfinDashboardController dashboard,
+    JellyfinAlbum album,
+  ) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => JellyfinAlbumScreen(album: album),
+      ),
     );
+    if (!context.mounted) return;
+    await dashboard.loadFavorites();
   }
 }
 
@@ -601,11 +617,13 @@ class _NowPlayingDeck extends StatefulWidget {
     required this.playback,
     required this.system,
     required this.library,
+    required this.onOpenAlbum,
   });
 
   final JellyfinPlaybackController playback;
   final SystemController system;
   final JellyfinLibraryService library;
+  final VoidCallback? onOpenAlbum;
 
   @override
   State<_NowPlayingDeck> createState() => _NowPlayingDeckState();
@@ -662,6 +680,8 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
     final position = Duration(milliseconds: rawPosition.round());
     final total = Duration(milliseconds: durationMs);
     final canSeek = active && durationMs > 0;
+    final canOpenAlbum =
+        active && currentAlbum != null && widget.onOpenAlbum != null;
 
     final imageUrl = currentAlbum == null
         ? null
@@ -789,71 +809,82 @@ class _NowPlayingDeckState extends State<_NowPlayingDeck> {
                   child: SizedBox(
                     width: side,
                     height: side,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        AlbumArtwork(
-                          seed: currentAlbum?.id ?? 'idle',
-                          imageUrl: imageUrl,
-                          headers: headers,
-                          radius: l.dp(16),
-                          borderColor: active
-                              ? colors.accent
-                              : colors.borderStrong,
-                          borderWidth: l.dp(active ? 1.5 : 1.25),
-                          iconSize: l.dp(44),
-                        ),
-                        if (active)
-                          Positioned(
-                            left: l.dp(12),
-                            top: l.dp(12),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: l.dp(12),
-                                vertical: l.dp(5),
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.surface.withValues(alpha: 0.88),
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: colors.accent.withValues(alpha: 0.55),
-                                  width: l.dp(1.25),
+                    child: Pressable(
+                      key: const ValueKey('jellyfin-now-playing-cover'),
+                      onTap: canOpenAlbum ? widget.onOpenAlbum : null,
+                      semanticLabel: canOpenAlbum
+                          ? 'Open ${currentAlbum.name}'
+                          : null,
+                      pressedScale: 0.97,
+                      borderRadius: BorderRadius.circular(l.dp(16)),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          AlbumArtwork(
+                            seed: currentAlbum?.id ?? 'idle',
+                            imageUrl: imageUrl,
+                            headers: headers,
+                            radius: l.dp(16),
+                            borderColor: active
+                                ? colors.accent
+                                : colors.borderStrong,
+                            borderWidth: l.dp(active ? 1.5 : 1.25),
+                            iconSize: l.dp(44),
+                          ),
+                          if (active)
+                            Positioned(
+                              left: l.dp(12),
+                              top: l.dp(12),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: l.dp(12),
+                                  vertical: l.dp(5),
                                 ),
-                              ),
-                              child: Text(
-                                playing ? 'Now playing' : 'Paused',
-                                style: TextStyle(
-                                  fontFamily: 'Manrope',
-                                  fontSize: l.sp(16),
-                                  fontWeight: FontWeight.w700,
-                                  fontVariations: const [
-                                    FontVariation('wght', 700),
-                                  ],
-                                  color: colors.ink,
+                                decoration: BoxDecoration(
+                                  color: colors.surface.withValues(alpha: 0.88),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: colors.accent.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                    width: l.dp(1.25),
+                                  ),
+                                ),
+                                child: Text(
+                                  playing ? 'Now playing' : 'Paused',
+                                  style: TextStyle(
+                                    fontFamily: 'Manrope',
+                                    fontSize: l.sp(16),
+                                    fontWeight: FontWeight.w700,
+                                    fontVariations: const [
+                                      FontVariation('wght', 700),
+                                    ],
+                                    color: colors.ink,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        if (active && playing)
-                          Positioned(
-                            right: l.dp(12),
-                            bottom: l.dp(12),
-                            child: Container(
-                              width: l.dp(40),
-                              height: l.dp(40),
-                              decoration: BoxDecoration(
-                                color: colors.accent,
-                                shape: BoxShape.circle,
-                              ),
-                              alignment: Alignment.center,
-                              child: AppIcon(
-                                'assets/icons/volume-2.svg',
-                                size: l.dp(20),
-                                color: colors.accentInk,
+                          if (active && playing)
+                            Positioned(
+                              right: l.dp(12),
+                              bottom: l.dp(12),
+                              child: Container(
+                                width: l.dp(40),
+                                height: l.dp(40),
+                                decoration: BoxDecoration(
+                                  color: colors.accent,
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: AppIcon(
+                                  'assets/icons/volume-2.svg',
+                                  size: l.dp(20),
+                                  color: colors.accentInk,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -1145,7 +1176,8 @@ class _AlbumSection extends StatelessWidget {
             ),
           )
         else
-          _AlbumGrid(
+          _AlbumRow(
+            key: ValueKey('album-row-$title'),
             albums: albums,
             imageFor: imageFor,
             headers: headers,
@@ -1154,6 +1186,62 @@ class _AlbumSection extends StatelessWidget {
             onPlay: onPlay,
           ),
       ],
+    );
+  }
+}
+
+class _AlbumRow extends StatelessWidget {
+  const _AlbumRow({
+    super.key,
+    required this.albums,
+    required this.imageFor,
+    required this.headers,
+    required this.currentAlbumId,
+    required this.currentPlaying,
+    required this.onPlay,
+  });
+
+  final List<JellyfinAlbum> albums;
+  final String? Function(JellyfinAlbum album) imageFor;
+  final Map<String, String> headers;
+  final String? currentAlbumId;
+  final bool currentPlaying;
+  final ValueChanged<JellyfinAlbum> onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.layout;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = l.dp(12);
+        final itemWidth = math.max(0.0, (constraints.maxWidth - gap * 2) / 3);
+        final itemHeight = itemWidth + l.dp(64);
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const ClampingScrollPhysics(),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var index = 0; index < albums.length; index++) ...[
+                if (index > 0) SizedBox(width: gap),
+                SizedBox(
+                  width: itemWidth,
+                  height: itemHeight,
+                  child: _AlbumCard(
+                    album: albums[index],
+                    imageUrl: imageFor(albums[index]),
+                    headers: headers,
+                    isCurrent: currentAlbumId == albums[index].id,
+                    isPlaying:
+                        currentPlaying && currentAlbumId == albums[index].id,
+                    onTap: () => onPlay(albums[index]),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

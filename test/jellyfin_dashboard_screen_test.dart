@@ -132,7 +132,7 @@ class _AvailableUpdateService extends UpdateService {
 }
 
 void main() {
-  testWidgets('renders the split dashboard with three-column album rows', (
+  testWidgets('renders the split dashboard with single scrollable album rows', (
     tester,
   ) async {
     final fixture = await _fixture();
@@ -153,6 +153,37 @@ void main() {
     expect(find.byKey(const ValueKey('status-ribbon')), findsOneWidget);
     expect(find.bySemanticsLabel('Volume down'), findsOneWidget);
     expect(find.bySemanticsLabel('Volume up'), findsOneWidget);
+    // Six albums per section are laid out in one horizontal row.
+    expect(
+      tester.getRect(find.text('Album D')).top,
+      closeTo(tester.getRect(find.text('Album A')).top, 0.1),
+    );
+
+    for (final title in const ['Recently played', 'Recently added', 'Random']) {
+      final rowFinder = find.byKey(ValueKey('album-row-$title'));
+      expect(rowFinder, findsOneWidget);
+      final scrollView = tester.widget<SingleChildScrollView>(
+        find.descendant(
+          of: rowFinder,
+          matching: find.byType(SingleChildScrollView),
+        ),
+      );
+      expect(scrollView.scrollDirection, Axis.horizontal);
+      final scrollable = tester.state<ScrollableState>(
+        find.descendant(of: rowFinder, matching: find.byType(Scrollable)),
+      );
+      expect(scrollable.position.pixels, 0);
+      await tester.ensureVisible(rowFinder);
+      await tester.pumpAndSettle();
+      await tester.drag(rowFinder, const Offset(-260, 0));
+      await tester.pumpAndSettle();
+      expect(
+        scrollable.position.pixels,
+        greaterThan(0),
+        reason: '$title should scroll horizontally',
+      );
+    }
+
     // The dashboard is the root route: it has no back or Home tile.
     expect(find.bySemanticsLabel('Back'), findsNothing);
     expect(find.bySemanticsLabel('Home'), findsNothing);
@@ -184,6 +215,37 @@ void main() {
     expect(find.bySemanticsLabel('Play music'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await fixture.playback.stop();
+  });
+
+  testWidgets('tapping the Now Playing cover opens the playing album', (
+    tester,
+  ) async {
+    final fixture = await _fixture();
+    fixture.gateway.tracks = {
+      'album-a': [track('a1', albumId: 'album-a', albumName: 'Album A')],
+    };
+    await fixture.playback.playAlbum(album('album-a'));
+    await _pump(tester, fixture);
+
+    expect(
+      find.byKey(const ValueKey('jellyfin-now-playing-cover')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('jellyfin-now-playing-cover')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('jellyfin-album-progress-card')),
+      findsOneWidget,
+    );
+    expect(find.text('Album album-a'), findsOneWidget);
+    expect(fixture.playback.currentItem?.trackId, 'a1');
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recently played'), findsOneWidget);
+    await fixture.playback.stop();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('shows the genre prompt when no genres are selected', (

@@ -23,13 +23,15 @@ language without reintroducing launcher features:
   root has no Back button and carries a standalone raised **Settings** button
   with an amber update dot.
 - **Split Jellyfin dashboard** — persistent left Now Playing deck (`356 dp`
-  wide, raised mica panel): 16 dp artwork frame, Now playing pill,
-  title/artist·album, seek slider, previous/play-pause/next, volume fader with
-  `−`/`+` and `%?` unconfirmed state. Right library: pill tabs `Albums` /
-  `Favorites` / disabled `Artists`, raised Shuffle pill, and `Recently played`
-  / `Recently added` / `Random` sections in one vertical scroll with
-  three-column album grids (12 dp gap, 16 dp cover radius, active cover accent
-  border + 38 dp badge).
+  wide, raised mica panel): 16 dp artwork frame (tap to open the album currently
+  playing), Now playing pill, title/artist·album, seek slider,
+  previous/play-pause/next, volume fader with `−`/`+` and `%?` unconfirmed
+  state. Right library: pill tabs `Albums` / `Favorites` / disabled `Artists`,
+  raised Shuffle pill, and `Recently played` / `Recently added` / `Random`
+  sections in one vertical scroll. Each section is a single horizontally
+  scrollable row of three-up album cards (12 dp gap, 16 dp cover radius, active
+  cover accent border + 38 dp badge); Favorites remains a scrollable
+  three-column grid.
 - **Split album player** — left player panel (`520 dp`, raised mica panel):
   flexible cover up to 236 dp whose horizontal swipe changes track (left next,
   right previous; track 1 blocks previous and the last track wraps to track 1),
@@ -122,4 +124,8 @@ docs/screenshots/       1280×800 widget-test renders
 - [x] GitHub update-service parser tests.
 - [x] `./tool/check.sh` passes; universal release APK `1.2.0+4` built with
       JDK 21 and prepared for GitHub release `v1.2.0`.
+- [x] 1.2.1: Now Playing cover opens the active album; Recently played,
+      Recently added and Random are single-row horizontal carousels.
+      Universal `1.2.1+5` APK built with JDK 21 for tablet testing (GitHub
+      release pending).
 - [x] README, AGENTS.md, release notes and 1280×800 screenshots refreshed.

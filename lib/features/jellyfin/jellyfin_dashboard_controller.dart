@@ -10,8 +10,7 @@ import '../settings/jellyfin_controller.dart';
 class JellyfinDashboardController extends ChangeNotifier {
   JellyfinDashboardController({required this.library, required this.jellyfin});
 
-  /// The wide layout can show six albums per row; the server is asked for the
-  /// maximum and the screen hides the extra card when only five fit.
+  /// Each dashboard section runs up to six albums in one horizontal row.
   static const maxAlbumsPerRow = 6;
 
   final JellyfinLibraryService library;

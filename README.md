@@ -4,7 +4,7 @@ A focused, landscape-only Jellyfin music client for the car, built with Flutter.
 The **CarDash Mica** interface is a full-bleed automotive cockpit: cool Basalt
 dark and Mist light surfaces, hairline panels, a larger `1.12×` text scale with
 an 18 sp caption floor, a framed time-only status ribbon, a split Jellyfin
-dashboard with a persistent Now Playing deck and three-column library, a
+dashboard with a persistent Now Playing deck and single-row scrollable library,
 two-pane album player, a four-tile Settings Hub, and a raised **Back** button
 beside every subpage title with full-width content below.
 
@@ -30,7 +30,7 @@ the APK to Android's package installer; installation is never silent.
 
 ## Screenshots
 
-| Dashboard — split Now Playing + 3-column library | Album — player + tracklist |
+| Dashboard — split Now Playing + single-row library | Album — player + tracklist |
 |---|---|
 | ![Jellyfin dashboard](docs/screenshots/jellyfin-dashboard.png) | ![Jellyfin album page](docs/screenshots/jellyfin-album.png) |
 
@@ -54,13 +54,15 @@ artwork. The Mica 1.2.0 pass refreshes the whole gallery.
 
 ## Features
 
-- **Split Jellyfin dashboard** — a persistent Now Playing deck (cover with
-  active frame, now-playing pill, title/artist·album, seek slider, previous /
-  play-pause / next, and the system volume fader with `−`/`+` and `%?` when a
-  car unit has not confirmed the write) beside a three-column library. The
-  `Albums` tab shows **Recently played**, **Recently added** and **Random** in
-  one vertical scroll; **Favorites** is a scrollable grid; **Artists** is shown
-  disabled for a later release. A raised **Shuffle** pill re-rolls Random.
+- **Split Jellyfin dashboard** — a persistent Now Playing deck (tap the cover to
+  open the album currently playing, plus active frame, now-playing pill,
+  title/artist·album, seek slider, previous / play-pause / next, and the system
+  volume fader with `−`/`+` and `%?` when a car unit has not confirmed the
+  write) beside a single-row scrollable library. The `Albums` tab shows
+  **Recently played**, **Recently added** and **Random** as three horizontally
+  scrollable rows in one vertical scroll; **Favorites** is a scrollable grid;
+  **Artists** is shown disabled for a later release. A raised **Shuffle** pill
+  re-rolls Random.
 - **Split album player** — left panel with cover, full-width track title,
   artist, seekable progress with elapsed/total time, favorite heart, large
   previous / play-pause / next transport and `−` / `Mute` / `+` volume controls.
@@ -167,6 +169,8 @@ code in Jellyfin and approve it. The dashboard opens once the token is saved.
 | Jellyfin detail → Connect | Request a Quick Connect code |
 | Quick Connect code | Approve the device in Jellyfin; the app polls until it is accepted |
 | Dashboard album card | Play the album and open its track list |
+| Dashboard album row | Swipe horizontally to browse the remaining albums |
+| Dashboard Now Playing cover | Open the album currently playing |
 | Dashboard → Favorites | Browse favorited albums |
 | Dashboard → Shuffle | Re-roll the Random section (needs selected genres) |
 | Dashboard Now Playing deck | Seek, play/pause, previous/next and adjust system volume |
@@ -256,9 +260,9 @@ docs/          implementation plan and 1280×800 screenshots
   from played Audio tracks deduped by `AlbumId`. Streams use
   `/Audio/{id}/universal`; favorites use `/UserFavoriteItems/{itemId}`.
 - The dashboard uses a persistent Now Playing deck (`JellyfinPlaybackController`
-  + volume-only `SystemController`) and three-column grids; the album page uses
-  a split player/tracklist layout. Both are overflow-free at 1280×800,
-  1280×720 and 1024×600 in light and dark themes.
+  + volume-only `SystemController`) and single-row horizontally scrollable album
+  rows; the album page uses a split player/tracklist layout. Both are
+  overflow-free at 1280×800, 1280×720 and 1024×600 in light and dark themes.
 
 ## Testing
 

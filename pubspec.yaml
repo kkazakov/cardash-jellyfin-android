@@ -1,7 +1,7 @@
 name: cardash_jellyfin
 description: "CarDash Jellyfin — a focused Jellyfin music client for the car."
 publish_to: "none"
-version: 1.2.0+4
+version: 1.2.1+5
 
 environment:
   sdk: ^3.13.7

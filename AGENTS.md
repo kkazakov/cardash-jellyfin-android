@@ -14,7 +14,8 @@ readings with a 1.12× interface text scale and 18 sp caption floor, a raised
 Back button beside the title with full-width body below (no left rail), a
 framed time-only Status Ribbon, a 2×2 Settings Hub opening dedicated
 large-control panels, a split Jellyfin dashboard (persistent Now Playing deck +
-three-column library) and a split album player (player panel + tracklist). The
+single-row scrollable library) and a split album player (player panel +
+tracklist). The
 genre picker is a full-screen two-column overlay.
 
 Stack: Flutter 3.47.8 / Dart 3.13.7, Android minSdk 29 (Android 10),
@@ -80,8 +81,9 @@ the widget tests are the parity gate.
   theme, accent, night window, keep-awake, the Jellyfin URL/enable flag, device
   id, selected genre families and streaming quality.
 - `lib/features/jellyfin/` — `JellyfinDashboardController` (up to 6 albums per
-  section), `JellyfinDashboardScreen` (split Now Playing deck + tabs + 3-column
-  album grids in one vertical scroll), `JellyfinAlbumScreen` (split player
+  section), `JellyfinDashboardScreen` (split Now Playing deck + tabs +
+  single-row scrollable album rows in one vertical scroll; tapping the Now
+  Playing cover opens the active album), `JellyfinAlbumScreen` (split player
   panel + tracklist), app-level `JellyfinPlaybackController`,
   `duration_format.dart`.
 - `lib/features/settings/` — `SettingsHubScreen` (2×2: General, Jellyfin,
@@ -243,13 +245,16 @@ Rules:
   Playing deck `356 dp` wide (326 wide / 284 compact). The deck shows cover,
   Now playing pill, title/artist·album, seek slider with local drag state,
   previous/play-pause/next, and the system volume fader with `−`/`+` and `%?`
-  unconfirmed state. Right side: pill tabs `Albums` / `Favorites` /
+  unconfirmed state. Tapping the cover opens the album currently playing
+  without restarting it. Right side: pill tabs `Albums` / `Favorites` /
   disabled `Artists`, raised Shuffle pill (disabled without genres or on load
   error), and `Recently played` / `Recently added` / `Random` sections in one
-  vertical scroll with 3-column grids (`_AlbumGrid`, 12 dp gap, square covers,
-  active cover accent border + 38 dp badge). The controller still fetches up to
-  6 albums per section. Favorites refreshes on selection and after album close;
-  selecting a Random album re-rolls Random after playback starts.
+  vertical scroll. Each section is a single horizontally scrollable row
+  (`_AlbumRow`, 12 dp gap, three cards visible at a time, square covers, active
+  cover accent border + 38 dp badge). The controller fetches up to 6 albums per
+  section. Favorites keeps the three-column `_AlbumGrid`, refreshes on selection
+  and after album close; selecting a Random album re-rolls Random after
+  playback starts.
 - Album page layout: `SubpageShell` (Back beside title, no left rail) + left
   player panel `520 dp` wide (key `ValueKey('jellyfin-album-progress-card')`,
   cover key `ValueKey('jellyfin-album-cover')`) and right tracklist panel (key
@@ -308,7 +313,7 @@ Release checklist:
 
 1. Keep `version:` in `pubspec.yaml` and `appVersion` in
    `lib/core/app_version.dart` identical. Increment the build number
-   (`versionCode`), currently `1.2.0+4`.
+   (`versionCode`), currently `1.2.1+5`.
 2. Run `./tool/check.sh` (analyze + format check + tests).
 3. Build the universal APK with JDK 21:
    `flutter build apk --release --target-platform android-arm,android-arm64,android-x64`.
