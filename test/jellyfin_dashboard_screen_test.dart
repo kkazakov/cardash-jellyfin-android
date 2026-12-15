@@ -255,7 +255,8 @@ void main() {
     await _pump(tester, fixture, openAlbum: album('album-a'));
 
     expect(find.text('Album album-a'), findsWidgets);
-    expect(find.text('Tracks'), findsOneWidget);
+    expect(find.text('Tracks'), findsNothing);
+    expect(find.text('1 track · 3 min'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Back').last);
     await tester.pumpAndSettle();

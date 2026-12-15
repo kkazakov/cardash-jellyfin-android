@@ -61,11 +61,17 @@ artwork. The Mica 1.2.0 pass refreshes the whole gallery.
   `Albums` tab shows **Recently played**, **Recently added** and **Random** in
   one vertical scroll; **Favorites** is a scrollable grid; **Artists** is shown
   disabled for a later release. A raised **Shuffle** pill re-rolls Random.
-- **Split album player** — left panel with cover, track title, `Track N of M`,
+- **Split album player** — left panel with cover, full-width track title,
   artist, seekable progress with elapsed/total time, favorite heart, large
-  previous / play-pause / next transport and `−` / `Mute` / `+` volume controls;
-  right panel with the full-height track list, active-row highlight, equalizer
-  mark and durations. The album year is appended when Jellyfin provides it.
+  previous / play-pause / next transport and `−` / `Mute` / `+` volume controls.
+  Swiping the cover left/right changes to the next/previous track; track 1
+  cannot go back and the last track wraps to track 1. Right panel with the
+  full-height track list and a right-aligned `N tracks · M min` summary (no
+  Tracks heading); the active row is highlighted and the list auto-scrolls to
+  keep it visible, centering when possible and clamping at the ends. The header
+  shows only the album title and year (artist and count stay in the player and
+  list summary), so long titles fit. The album year is appended when Jellyfin
+  provides it.
 - **Mica shell** — every subpage (Settings Hub, settings details and album page)
   places a raised **Back** button beside the title with full-width content below
   and no left rail. A slim framed top-right status ribbon (time only) replaces

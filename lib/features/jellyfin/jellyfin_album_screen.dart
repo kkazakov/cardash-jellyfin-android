@@ -37,6 +37,9 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
   double? _seekDragMs;
   int? _trackCount;
   Duration? _totalDuration;
+  final ScrollController _trackScroll = ScrollController();
+  double _coverSwipeDx = 0;
+  String? _scrolledTrackId;
 
   @override
   void initState() {
@@ -45,6 +48,12 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
     _tracksFuture = _loadTracks();
     _isFavorite = widget.album.isFavorite;
     unawaited(_loadFavorite());
+  }
+
+  @override
+  void dispose() {
+    _trackScroll.dispose();
+    super.dispose();
   }
 
   Future<List<JellyfinTrack>> _loadTracks() {
@@ -111,11 +120,79 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
     return '${album.name} ($year)';
   }
 
-  String _albumSubtitle(JellyfinAlbum album) {
-    final artist = album.artist.isEmpty ? 'Unknown artist' : album.artist;
-    final count = _trackCount;
-    if (count == null) return artist;
-    return '$artist · $count ${count == 1 ? 'track' : 'tracks'}';
+  void _scheduleTrackScroll(
+    List<JellyfinTrack> tracks,
+    String? currentTrackId,
+  ) {
+    if (currentTrackId == null) {
+      _scrolledTrackId = null;
+      return;
+    }
+    if (_scrolledTrackId == currentTrackId) return;
+    final index = tracks.indexWhere((track) => track.id == currentTrackId);
+    if (index < 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _scrolledTrackId == currentTrackId) return;
+      if (!_trackScroll.hasClients) return;
+      _scrolledTrackId = currentTrackId;
+      _scrollToTrack(index);
+    });
+  }
+
+  void _scrollToTrack(int index) {
+    final l = context.layout;
+    final rowHeight = l.dp(78);
+    final extent = rowHeight + l.dp(1);
+    final position = _trackScroll.position;
+    final viewport = position.viewportDimension;
+    final viewTop = position.pixels;
+    final viewBottom = viewTop + viewport;
+    final itemTop = index * extent;
+    final itemBottom = itemTop + rowHeight;
+    final itemCenter = itemTop + rowHeight / 2;
+    final viewCenter = viewTop + viewport / 2;
+    final fullyVisible =
+        itemTop >= viewTop - 0.5 && itemBottom <= viewBottom + 0.5;
+    final belowMiddle = itemCenter > viewCenter + 1;
+    if (fullyVisible && !belowMiddle) return;
+    final target = (itemCenter - viewport / 2)
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if ((target - position.pixels).abs() < 1) return;
+    unawaited(
+      _trackScroll.animateTo(
+        target,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
+  void _handleCoverSwipe(
+    DragEndDetails details,
+    JellyfinPlaybackController playback,
+    double threshold,
+  ) {
+    final delta = _coverSwipeDx;
+    _coverSwipeDx = 0;
+    final velocity = details.primaryVelocity ?? 0;
+    if (delta.abs() < threshold && velocity.abs() < 300) return;
+    if (!playback.isCurrentAlbum(widget.album)) return;
+    final queueLength = playback.queueItems.length;
+    final index = playback.snapshot.index;
+    if (queueLength <= 0 || index < 0 || index >= queueLength) return;
+    final forward = delta.abs() >= threshold ? delta < 0 : velocity < 0;
+    if (forward) {
+      if (queueLength <= 1) return;
+      if (index >= queueLength - 1) {
+        unawaited(playback.playTrackAt(0));
+      } else {
+        unawaited(playback.next());
+      }
+    } else {
+      if (index <= 0) return;
+      unawaited(playback.previous());
+    }
   }
 
   @override
@@ -141,15 +218,6 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
     final currentTrackId = active
         ? (currentItem?.trackId ?? playback.snapshot.itemId)
         : null;
-    final queueLength = playback.queueItems.length;
-    final queueIndex = active ? playback.snapshot.index : -1;
-    final trackLabel = active && queueIndex >= 0 && queueIndex < queueLength
-        ? 'Track ${queueIndex + 1} of $queueLength'
-        : active
-        ? (playing ? 'Now playing' : 'Paused')
-        : playback.loading
-        ? 'Starting…'
-        : 'Ready';
     final media = active
         ? playback.mediaPlayback
         : MediaPlayback(
@@ -191,18 +259,29 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                       l.dp(236),
                     );
                     return Center(
-                      child: SizedBox(
-                        key: const ValueKey('jellyfin-album-cover'),
-                        width: side,
-                        height: side,
-                        child: AlbumArtwork(
-                          seed: widget.album.id,
-                          imageUrl: imageUrl,
-                          headers: headers,
-                          radius: l.dp(18),
-                          borderColor: colors.borderStrong,
-                          borderWidth: l.dp(1.25),
-                          iconSize: l.dp(52),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onHorizontalDragStart: (_) => _coverSwipeDx = 0,
+                        onHorizontalDragUpdate: (details) {
+                          _coverSwipeDx +=
+                              details.primaryDelta ?? details.delta.dx;
+                        },
+                        onHorizontalDragEnd: (details) =>
+                            _handleCoverSwipe(details, playback, l.dp(48)),
+                        onHorizontalDragCancel: () => _coverSwipeDx = 0,
+                        child: SizedBox(
+                          key: const ValueKey('jellyfin-album-cover'),
+                          width: side,
+                          height: side,
+                          child: AlbumArtwork(
+                            seed: widget.album.id,
+                            imageUrl: imageUrl,
+                            headers: headers,
+                            radius: l.dp(18),
+                            borderColor: colors.borderStrong,
+                            borderWidth: l.dp(1.25),
+                            iconSize: l.dp(52),
+                          ),
                         ),
                       ),
                     );
@@ -210,38 +289,19 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                 ),
               ),
               SizedBox(height: l.dp(14)),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Expanded(
-                    child: Text(
-                      currentTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: l.sp(28),
-                        fontWeight: FontWeight.w700,
-                        fontVariations: const [FontVariation('wght', 700)],
-                        height: 1.1,
-                        letterSpacing: l.sp(-0.4),
-                        color: colors.ink,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: l.dp(12)),
-                  Text(
-                    trackLabel,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: l.sp(16),
-                      fontWeight: FontWeight.w500,
-                      fontVariations: const [FontVariation('wght', 500)],
-                      color: colors.inkMuted,
-                    ),
-                  ),
-                ],
+              Text(
+                currentTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(28),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  height: 1.1,
+                  letterSpacing: l.sp(-0.4),
+                  color: colors.ink,
+                ),
               ),
               SizedBox(height: l.dp(2)),
               Text(
@@ -435,36 +495,22 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  'Tracks',
+            if (summary.isNotEmpty) ...[
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  summary,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(24),
-                    fontWeight: FontWeight.w700,
-                    fontVariations: const [FontVariation('wght', 700)],
-                    height: 1.1,
-                    color: colors.ink,
+                    fontSize: l.sp(16),
+                    fontWeight: FontWeight.w500,
+                    fontVariations: const [FontVariation('wght', 500)],
+                    color: colors.inkMuted,
                   ),
                 ),
-                const Spacer(),
-                if (summary.isNotEmpty)
-                  Text(
-                    summary,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: l.sp(16),
-                      fontWeight: FontWeight.w500,
-                      fontVariations: const [FontVariation('wght', 500)],
-                      color: colors.inkMuted,
-                    ),
-                  ),
-              ],
-            ),
-            SizedBox(height: l.dp(10)),
+              ),
+              SizedBox(height: l.dp(10)),
+            ],
             Expanded(
               child: FutureBuilder<List<JellyfinTrack>>(
                 future: _tracksFuture,
@@ -516,9 +562,11 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                       ),
                     );
                   }
+                  _scheduleTrackScroll(tracks, currentTrackId);
                   return SizedBox.expand(
                     key: const ValueKey('jellyfin-album-track-list'),
                     child: ListView.separated(
+                      controller: _trackScroll,
                       padding: EdgeInsets.zero,
                       itemCount: tracks.length,
                       separatorBuilder: (_, _) => Divider(
@@ -547,7 +595,6 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
 
     return SubpageShell(
       title: _albumTitle(widget.album),
-      subtitle: _albumSubtitle(widget.album),
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

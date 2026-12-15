@@ -254,12 +254,17 @@ Rules:
   player panel `520 dp` wide (key `ValueKey('jellyfin-album-progress-card')`,
   cover key `ValueKey('jellyfin-album-cover')`) and right tracklist panel (key
   `ValueKey('jellyfin-album-track-list')`). Player: cover (flexible up to 236
-  dp), track title + `Track N of M`, artist, seek slider with drag state,
-  centered previous/play-pause/next cluster with heart at left, and `−` /
-  `Mute`/`Unmute` / `+` volume row. Tracklist rows are at least 78 dp tall,
-  show index, title, active equalizer and duration; active row uses
-  `accentSoft` + accent border. Header wins: album year appended when Jellyfin
-  provides it and not already in the name.
+  dp) whose horizontal swipe changes track (left next, right previous; track 1
+  blocks previous and the last track wraps to track 1), full-width track title,
+  artist, seek slider with drag state, centered previous/play-pause/next
+  cluster with heart at left, and `−` / `Mute`/`Unmute` / `+` volume row.
+  Tracklist has no heading: a right-aligned `N tracks · M min` summary sits
+  above at least 78 dp rows (index, title, active equalizer, duration; active
+  row `accentSoft` + accent border). The list auto-scrolls the active row into
+  view, centering when below the middle and clamping near the end. The album
+  header shows only the album title/year so long names fit; artist and track
+  counts stay in the player and list summary. Header wins: album year appended
+  when Jellyfin provides it and not already in the name.
 - Genre picker: full-screen 2-column overlay via `showHorizonOverlay`; search
   field, five-family cap, disabled sixth card, Save/Cancel footer. Return value
   is the selected `JellyfinGenreSelection` list.

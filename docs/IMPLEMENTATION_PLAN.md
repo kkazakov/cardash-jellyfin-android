@@ -31,10 +31,16 @@ language without reintroducing launcher features:
   three-column album grids (12 dp gap, 16 dp cover radius, active cover accent
   border + 38 dp badge).
 - **Split album player** — left player panel (`520 dp`, raised mica panel):
-  flexible cover up to 236 dp, track title + `Track N of M`, artist, seek row,
-  favorite heart, previous/play-pause/next cluster and `−` / `Mute` / `+`
-  volume row. Right panel: header summary and full-height 78 dp track rows with
-  active `accentSoft` highlight, equalizer mark and duration.
+  flexible cover up to 236 dp whose horizontal swipe changes track (left next,
+  right previous; track 1 blocks previous and the last track wraps to track 1),
+  full-width track title, artist, seek row, favorite heart,
+  previous/play-pause/next cluster and `−` / `Mute` / `+` volume row. Right
+  panel: right-aligned `N tracks · M min` summary with no heading, and
+  full-height 78 dp track rows with active `accentSoft` highlight, equalizer
+  mark and duration. The list auto-scrolls the active row into view, centering
+  when possible and clamping at the last rows. The album header keeps only the
+  album title/year; artist and track counts stay in the player and list summary
+  so long titles are not truncated.
 - **Settings Hub** — 2×2 raised Mica tiles with corner glyph watermarks opening
   dedicated panels:
   - **General** — Light/Dark/Auto theme cards, Auto schedule pills, six accent

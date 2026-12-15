@@ -11,15 +11,19 @@ import 'package:provider/provider.dart';
 
 import 'jellyfin_fakes.dart';
 
-Future<_AlbumHarness> _harness() async {
+Future<_AlbumHarness> _harness({int trackCount = 3}) async {
   final jellyfin = await configuredJellyfinController();
   final gateway = FakeJellyfinLibraryGateway()
     ..albumFavorite = true
     ..tracks = {
       'album-1': [
-        track('t1', albumId: 'album-1', albumName: 'Album 1', index: 1),
-        track('t2', albumId: 'album-1', albumName: 'Album 1', index: 2),
-        track('t3', albumId: 'album-1', albumName: 'Album 1', index: 3),
+        for (var index = 0; index < trackCount; index++)
+          track(
+            't${index + 1}',
+            albumId: 'album-1',
+            albumName: 'Album 1',
+            index: index + 1,
+          ),
       ],
     };
   final library = JellyfinLibraryService(
@@ -106,13 +110,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Album album-1 (2025)'), findsOneWidget);
-    expect(find.text('Artist album-1 · 3 tracks'), findsOneWidget);
-    expect(find.text('Tracks'), findsOneWidget);
+    expect(find.text('Artist album-1 · 3 tracks'), findsNothing);
+    expect(find.text('Tracks'), findsNothing);
+    expect(find.textContaining('Track 1 of 3'), findsNothing);
     expect(find.text('3 tracks · 9 min'), findsOneWidget);
     expect(find.text('Track t1'), findsWidgets);
     expect(find.text('Track t2'), findsOneWidget);
     expect(find.text('Track t3'), findsOneWidget);
-    expect(find.text('Track 1 of 3'), findsOneWidget);
     expect(find.byType(Slider), findsOneWidget);
     expect(find.bySemanticsLabel('Previous track'), findsOneWidget);
     expect(find.bySemanticsLabel('Pause music'), findsOneWidget);
@@ -157,7 +161,6 @@ void main() {
     expect(harness.platform.commands, contains('next'));
     expect(harness.playback.currentItem?.trackId, 't2');
     expect(find.text('Track t2'), findsWidgets);
-    expect(find.text('Track 2 of 3'), findsOneWidget);
 
     await tester.tap(find.text('Track t3'));
     await tester.pumpAndSettle();
@@ -188,6 +191,99 @@ void main() {
     );
     expect(narrowPlayer.right, lessThan(narrowList.left));
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    harness.dispose();
+  });
+
+  testWidgets('album cover swipe changes tracks and wraps at the end', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final harness = await _harness();
+    addTearDown(harness.dispose);
+    await tester.pumpWidget(harness.wrap());
+    await tester.pumpAndSettle();
+
+    final cover = find.byKey(const ValueKey('jellyfin-album-cover'));
+    expect(harness.playback.currentItem?.trackId, 't1');
+
+    // Swiping right on the first track must not go back.
+    await tester.drag(cover, const Offset(180, 0));
+    await tester.pumpAndSettle();
+    expect(harness.playback.currentItem?.trackId, 't1');
+    expect(harness.platform.commands, isNot(contains('previous')));
+
+    await tester.drag(cover, const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(harness.playback.currentItem?.trackId, 't2');
+
+    await tester.drag(cover, const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(harness.playback.currentItem?.trackId, 't3');
+
+    final beforeWrap = harness.platform.commands.length;
+    await tester.drag(cover, const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(harness.playback.currentItem?.trackId, 't1');
+    expect(
+      harness.platform.commands.skip(beforeWrap),
+      contains('seekToIndex:0'),
+    );
+
+    await tester.drag(cover, const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(harness.playback.currentItem?.trackId, 't2');
+
+    await tester.drag(cover, const Offset(180, 0));
+    await tester.pumpAndSettle();
+    expect(harness.playback.currentItem?.trackId, 't1');
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    harness.dispose();
+  });
+
+  testWidgets('track list scrolls current track into view', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final harness = await _harness(trackCount: 12);
+    addTearDown(harness.dispose);
+    await tester.pumpWidget(harness.wrap());
+    await tester.pumpAndSettle();
+
+    final listFinder = find.byKey(const ValueKey('jellyfin-album-track-list'));
+    final listRect = tester.getRect(listFinder);
+    final scrollable = tester.state<ScrollableState>(
+      find.descendant(of: listFinder, matching: find.byType(Scrollable)),
+    );
+    expect(scrollable.position.pixels, 0);
+
+    await harness.playback.playTrackAt(6);
+    await tester.pumpAndSettle();
+
+    final currentRow = find.bySemanticsLabel('Play Track t7');
+    expect(currentRow, findsOneWidget);
+    final rowRect = tester.getRect(currentRow);
+    expect(listRect.contains(rowRect.center), isTrue);
+    expect(
+      (rowRect.center.dy - listRect.center.dy).abs(),
+      lessThan(3),
+      reason: 'current track should be centered when scrolling is possible',
+    );
+    expect(scrollable.position.pixels, greaterThan(0));
+
+    await harness.playback.playTrackAt(11);
+    await tester.pumpAndSettle();
+    final lastRow = find.bySemanticsLabel('Play Track t12');
+    expect(lastRow, findsOneWidget);
+    expect(listRect.contains(tester.getRect(lastRow).center), isTrue);
+    expect(
+      scrollable.position.pixels,
+      closeTo(scrollable.position.maxScrollExtent, 1),
+    );
+    expect(tester.takeException(), isNull);
+
     await tester.pumpWidget(const SizedBox.shrink());
     harness.dispose();
   });
