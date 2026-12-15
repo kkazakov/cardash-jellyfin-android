@@ -133,6 +133,31 @@ void main() {
     expect(fixture.playback.playing, isTrue);
   });
 
+  test('restore keeps album metadata for artwork after restart', () async {
+    final fixture = await _fixture();
+    addTearDown(fixture.playback.dispose);
+    addTearDown(fixture.jellyfin.dispose);
+
+    await fixture.playback.playAlbum(album('album-1'));
+    final restored = JellyfinPlaybackController(
+      fixture.platform,
+      fixture.library,
+      fixture.jellyfin,
+      pollInterval: const Duration(hours: 1),
+    );
+    addTearDown(restored.dispose);
+
+    await restored.restore();
+
+    expect(restored.currentAlbum?.id, 'album-1');
+    expect(restored.currentAlbum?.name, 'Album 1');
+    expect(restored.currentAlbum?.artist, 'Artist 1');
+    expect(
+      fixture.library.imageUrl(restored.currentAlbum!.id, null),
+      isNotNull,
+    );
+  });
+
   test('tapping play after the end restarts at track one', () async {
     final fixture = await _fixture();
     addTearDown(fixture.playback.dispose);

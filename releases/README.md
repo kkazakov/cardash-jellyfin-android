@@ -28,9 +28,11 @@ sha256sum -c cardash-jellyfin-1.2.1.apk.sha256
 - **File:** `cardash-jellyfin-1.2.1.apk` (GitHub release asset)
 - **Version:** 1.2.1 (versionCode 5)
 - **ABIs:** arm64-v8a, armeabi-v7a, x86_64
-- **SHA-256:** `f80916d434f3a9df2dbc7f4d752cb9300f9655505524362ff1b9380e8c315289`
+- **SHA-256:** `6b762f97d998e57247fd7922553b4f37c2abb4192a74637c45303888a1c4671c`
 - **Signing:** project debug key copied from CarDash (`C2:8E:5B:0B:…:BE:ED`).
-- **Changes:** Now Playing cover opens the active album; Recently played,
+- **Changes:** new Jellyfin purple/blue adaptive launcher icon; restored
+  startup album metadata for the Now Playing cover; Now Playing cover opens the
+  active album; Recently played,
   Recently added and Random are single-row horizontal carousels; album header
   shows only title and year; player drops `Track X of Y` for a full-width song
   title; tracklist drops the `Tracks` heading, keeps the count/duration summary

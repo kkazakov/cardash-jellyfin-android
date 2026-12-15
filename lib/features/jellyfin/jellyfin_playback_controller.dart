@@ -225,12 +225,21 @@ class JellyfinPlaybackController extends ChangeNotifier {
 
   /// Reconnects to a service that was already playing when the activity was
   /// recreated. The queue itself is not persisted; the snapshot still drives
-  /// the Home media card.
+  /// the Home media card and supplies enough album metadata for artwork and
+  /// opening the active album.
   Future<void> restore() async {
     if (_disposed) return;
     final snapshot = await _platform.getState();
     if (_disposed || !snapshot.available) return;
     _snapshot = snapshot;
+    final albumId = snapshot.albumId;
+    if (_album == null && albumId != null && albumId.isNotEmpty) {
+      _album = JellyfinAlbum(
+        id: albumId,
+        name: snapshot.album ?? snapshot.title ?? 'Unknown album',
+        artist: snapshot.artist ?? '',
+      );
+    }
     _startPolling();
     _notify();
   }

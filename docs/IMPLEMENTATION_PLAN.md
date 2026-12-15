@@ -126,6 +126,7 @@ docs/screenshots/       1280×800 widget-test renders
       JDK 21 and prepared for GitHub release `v1.2.0`.
 - [x] 1.2.1: Now Playing cover opens the active album; Recently played,
       Recently added and Random are single-row horizontal carousels.
+      New Jellyfin adaptive launcher icon and startup cover restoration added.
       Universal `1.2.1+5` APK built with JDK 21 and published as GitHub
       release `v1.2.1`.
 - [x] README, AGENTS.md, release notes and 1280×800 screenshots refreshed.
